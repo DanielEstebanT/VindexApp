@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VINDEX – Lección</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><span id="lessonTitle"></span><a href="admin.html">Profesor</a></div>
+  <div id="host"></div>
+</div>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="shared.js"></script>
+<script>
+(async () => {
+  const host = document.getElementById('host');
+  let lessons, settings;
+  try { [lessons, settings] = await Promise.all([listLessons(), getSettings()]); }
+  catch (e) { console.error(e); host.innerHTML = '<div class="msg"><div>No se pudo cargar la lección.<br>Revisa tu conexión e inténtalo de nuevo.</div></div>'; return; }
+  if (!lessons.length) {
+    host.innerHTML = '<div class="msg"><div>Todavía no hay lecciones.<br><br><a class="btn" href="admin.html" style="text-decoration:none;display:inline-block">Crear la primera lección</a></div></div>';
+    return;
+  }
+  const idx = Math.max(0, lessons.findIndex(l => l.id === new URLSearchParams(location.search).get('l')));
+  const lesson = lessons[idx];
+  document.getElementById('lessonTitle').textContent = lesson.title;
+  document.title = 'VINDEX – ' + lesson.title;
+
+  const sentences = lesson.sentences;
+  const nat = (sentences[0] || {}).flag2 || 'es';
+  // etapa 1 con todas las oraciones, luego etapa 2, luego etapa 3…: todo seguido, sin botones intermedios
+  const items = [];
+  for (let st = 1; st <= BUILT_STAGES; st++) sentences.forEach((sn, k) => items.push({ ex: exerciseFor(sn, st), stage: st, k, total: sentences.length }));
+  let player = null;
+
+  function start(auto) {
+    if (player) player.destroy();
+    if (!items.length) { host.innerHTML = '<div class="msg"><div>Esta lección aún no tiene oraciones.</div></div>'; return; }
+    player = mountPlayer(host, items, { lesson, settings, showStart: !auto, onFinish: showEnd });
+  }
+  function showEnd() {
+    player.destroy(); host.classList.remove('fit');
+    host.innerHTML = `<div class="next-stage"><div><h2>${tr(nat, 'doneTitle', BUILT_STAGES)}</h2><p style="margin:10px 0 18px">${tr(nat, 'doneText')}</p>
+      <button class="btn" id="again">${tr(nat, 'again')}</button></div></div>`;
+    document.getElementById('again').onclick = () => start(true);   // vuelve a empezar de una vez
+  }
+  start(false);
+})();
+</script>
+</body>
+</html>

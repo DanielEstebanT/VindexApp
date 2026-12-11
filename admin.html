@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VINDEX – Profesor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="adm">
+  <!-- Lecciones -->
+  <aside class="card">
+    <h2>Lecciones</h2>
+    <div id="list"></div>
+    <button class="btn" id="add" style="width:100%;margin-top:10px">+ Nueva lección</button>
+    <h2 style="margin-top:22px">Colores de palabras</h2>
+    <div class="colors" style="flex-direction:column;gap:8px">
+      <label><input type="color" id="cv"> Verbos</label>
+      <label><input type="color" id="cn"> Sustantivos</label>
+      <label><input type="color" id="ca"> Adjetivos</label>
+    </div>
+    <label>Logo (opcional)</label>
+    <input type="file" id="logo" accept="image/*">
+    <p class="hint">Los colores y el logo aplican a todas las lecciones.</p>
+    <h2 style="margin-top:22px">Respaldo</h2>
+    <button class="btn ghost" id="exportZip" style="width:100%">⬇ Respaldo completo (.zip)</button>
+    <button class="btn ghost" id="exportJson" style="width:100%;margin-top:8px">⬇ Solo textos (.json)</button>
+    <label>Restaurar un respaldo (.zip)</label>
+    <input type="file" id="importZip" accept=".zip,application/zip">
+    <p class="hint">El .zip incluye textos, imágenes y audios de todas las lecciones. Sirve para tener una copia o para pasar la plataforma a otro servicio.</p>
+    <a href="index.html" class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:16px">Ver como alumno</a>
+    <p class="hint" id="modeHint"></p>
+    <button class="btn ghost" id="logout" hidden style="width:100%;margin-top:8px">Cerrar sesión</button>
+  </aside>
+
+  <!-- Editor -->
+  <main class="card" id="editor">
+    <h2>Lección</h2>
+    <div class="row">
+      <div><label>Título de la lección</label><input type="text" id="title"></div>
+      <div><label>Nivel</label><input type="text" id="level"></div>
+    </div>
+
+    <h2 style="margin-top:22px">Oraciones</h2>
+    <p class="hint">Escribe cada oración una sola vez: el programa la adapta solo a las etapas 1, 2 y 3. Para el alumno las oraciones se reproducen una tras otra, con una pausa entre ellas.</p>
+    <div class="exbar" id="exbar" style="margin-top:8px"></div>
+    <div class="row" style="margin:8px 0 0">
+      <button class="btn ghost" id="exAdd">+ Oración</button>
+      <button class="btn ghost" id="exDup">Duplicar</button>
+      <button class="btn ghost" id="exLeft">◀ Mover</button>
+      <button class="btn ghost" id="exRight">Mover ▶</button>
+      <button class="btn red" id="exDel">Quitar</button>
+    </div>
+
+    <div class="row">
+      <div><label>Idioma que se aprende</label><select id="flag1"></select></div>
+      <div><label>Idioma nativo <small>(también el de los botones)</small></label><select id="flag2"></select></div>
+    </div>
+
+    <label>Texto en el idioma que se aprende</label>
+    <div class="tools" data-for="text1">
+      <button style="background:var(--cv)" data-c="v">Verbo</button>
+      <button style="background:var(--cn)" data-c="n">Sustantivo</button>
+      <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+    </div>
+    <textarea id="text1" placeholder="Una línea por frase. Selecciona una palabra y pulsa su color."></textarea>
+    <label>Audio en el idioma que se aprende <small>(etapas 1, 2 y 3)</small></label>
+    <input type="file" id="audio1" accept="audio/*"><audio id="a1" controls hidden></audio>
+
+    <label>Texto en el idioma nativo <small>(etapas 1 y 2)</small></label>
+    <div class="tools" data-for="text2">
+      <button style="background:var(--cv)" data-c="v">Verbo</button>
+      <button style="background:var(--cn)" data-c="n">Sustantivo</button>
+      <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+    </div>
+    <textarea id="text2"></textarea>
+    <label>Audio en el idioma nativo <small>(solo etapa 1)</small></label>
+    <input type="file" id="audio2" accept="audio/*"><audio id="a2" controls hidden></audio>
+
+    <label>Imagen para las etapas 1 y 2 <small>(plantilla 1 · recuadro de 858 × 604 px, proporción 1.42:1)</small></label>
+    <input type="file" id="img" accept="image/*"><div class="file" id="imgName"></div>
+    <label>Imagen para la etapa 3 <small>(plantilla 2 · recuadro de 1317 × 558 px, proporción 2.36:1)</small></label>
+    <input type="file" id="img3" accept="image/*"><div class="file" id="img3Name"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="save">Guardar lección</button>
+      <button class="btn red" id="del">Eliminar lección</button>
+    </div>
+  </main>
+
+  <!-- Vista previa -->
+  <aside class="card sticky">
+    <h2>Vista previa</h2>
+    <div class="exbar" id="stagebar" style="margin-bottom:10px"></div>
+    <div id="prev"></div>
+    <p class="hint" id="stageHint"></p>
+  </aside>
+</div>
+<div class="login" id="login" hidden>
+  <form class="card" id="loginForm">
+    <h2>Panel del profesor</h2>
+    <label>Correo</label><input type="text" id="lgEmail" autocomplete="username">
+    <label>Contraseña</label><input type="password" id="lgPass" autocomplete="current-password" style="width:100%;padding:9px 10px;border:1.5px solid #b9c8ea;border-radius:9px;font:15px 'Segoe UI',sans-serif">
+    <p class="hint" id="lgErr" style="color:#c62828"></p>
+    <button class="btn" type="submit" style="width:100%;margin-top:12px">Entrar</button>
+  </form>
+</div>
+<div class="toast" id="toast">Guardado</div>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="jszip.min.js"></script>
+<script src="shared.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ['flag1', 'flag2', 'text1', 'text2'];
+let lessons = [], cur = null, ei = 0, ps = 1, settings = null, ctrl = null;   // ps = etapa de la vista previa
+const root = document.documentElement;
+const sn = () => cur.sentences[ei];
+
+function fail(e) {
+  console.error(e);
+  const m = String((e && e.message) || e);
+  toast(/row-level security|permission|policy|not authorized|JWT/i.test(m)
+    ? 'Sin permiso: tu correo no está en la lista de profesores.' : 'No se pudo guardar: ' + m);
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1600); }
+function applyColors() { ['v', 'n', 'a'].forEach(k => root.style.setProperty('--c' + k, settings.colors[k])); }
+['flag1', 'flag2'].forEach(id => $(id).innerHTML = Object.entries(FLAGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
+
+function renderList() {
+  $('list').innerHTML = lessons.map(l => `<div class="lesson-item ${cur && l.id === cur.id ? 'sel' : ''}" data-id="${l.id}"><span>${esc(l.title)}</span><small>${l.sentences.length} or.</small></div>`).join('');
+}
+function renderBars() {
+  $('exbar').innerHTML = cur.sentences.map((e, i) => `<button class="chip ${i === ei ? 'on' : ''}" data-i="${i}">Oración ${i + 1}</button>`).join('');
+  $('stagebar').innerHTML = [1, 2, 3, 4].map(n => n <= BUILT_STAGES
+    ? `<button class="chip ${n === ps ? 'on' : ''}" data-s="${n}">Etapa ${n}</button>`
+    : `<button class="chip" disabled style="opacity:.4;cursor:not-allowed">Etapa ${n} · pronto</button>`).join('');
+  $('stageHint').textContent = STAGE_NAMES[ps];
+}
+function fillForm() { $('title').value = cur.title; $('level').value = cur.level || ''; fillSentence(); }
+function fillSentence() {
+  const e = sn();
+  FIELDS.forEach(k => $(k).value = e[k] || '');
+  $('imgName').textContent = e.img ? 'Imagen cargada ✓' : 'Sin imagen';
+  $('img3Name').textContent = e.img3 ? 'Imagen cargada ✓' : 'Sin imagen';
+  [1, 2].forEach(n => { const a = $('a' + n), b = e['audio' + n]; a.hidden = !b; if (b) a.src = mediaUrl(b); });
+  ['img', 'img3', 'audio1', 'audio2'].forEach(id => $(id).value = '');
+  renderList(); renderBars(); preview();
+}
+function readForm() {
+  cur.title = $('title').value; cur.level = $('level').value;
+  FIELDS.forEach(k => sn()[k] = $(k).value);
+}
+function preview() {
+  readForm();
+  if (ctrl) ctrl.destroy();
+  // vista previa de la oración actual en la etapa elegida (mismo reproductor que ve el alumno)
+  ctrl = mountPlayer($('prev'), [{ ex: exerciseFor(sn(), ps), stage: ps, k: ei, total: cur.sentences.length }], { lesson: cur, settings, showStart: true });
+}
+
+/* Subir archivos (con Supabase se guardan en el almacenamiento compartido) */
+['img', 'img3'].forEach(k => $(k).onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    toast('Subiendo imagen…');
+    sn()[k] = await uploadMedia(f, 'images'); $(k + 'Name').textContent = 'Imagen cargada ✓';
+    if (k === 'img3') ps = 3; else if (ps === 3) ps = 1;   // mostrar la etapa donde se verá la imagen
+    renderBars(); preview(); toast('Imagen lista');
+  } catch (err) { fail(err); }
+});
+[1, 2].forEach(n => $('audio' + n).onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    toast('Subiendo audio…');
+    sn()['audio' + n] = await uploadMedia(f, 'audio'); $('a' + n).src = mediaUrl(sn()['audio' + n]); $('a' + n).hidden = false; preview(); toast('Audio listo');
+  } catch (err) { fail(err); }
+});
+
+/* Botones de color: envuelven la selección */
+document.querySelectorAll('.tools').forEach(bar => bar.onclick = e => {
+  const c = e.target.dataset.c; if (!c) return;
+  const ta = $(bar.dataset.for), s = ta.selectionStart, f = ta.selectionEnd;
+  if (s === f) return toast('Selecciona una palabra primero');
+  ta.setRangeText(`[${c}|${ta.value.slice(s, f)}]`, s, f, 'end'); ta.focus(); preview();
+});
+
+/* Oraciones */
+$('stagebar').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; ps = +b.dataset.s; renderBars(); preview(); };
+$('exbar').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; readForm(); ei = +b.dataset.i; fillSentence(); };
+$('exAdd').onclick = () => {
+  readForm();
+  const n = newSentence(); n.flag1 = sn().flag1; n.flag2 = sn().flag2;   // misma pareja de idiomas
+  cur.sentences.push(n); ei = cur.sentences.length - 1; fillSentence();
+};
+$('exDup').onclick = () => { readForm(); cur.sentences.splice(ei + 1, 0, { ...sn(), id: newSentence().id }); ei++; fillSentence(); };
+$('exLeft').onclick = () => { if (ei > 0) { readForm(); const a = cur.sentences; [a[ei - 1], a[ei]] = [a[ei], a[ei - 1]]; ei--; fillSentence(); } };
+$('exRight').onclick = () => { const a = cur.sentences; if (ei < a.length - 1) { readForm(); [a[ei + 1], a[ei]] = [a[ei], a[ei + 1]]; ei++; fillSentence(); } };
+$('exDel').onclick = () => {
+  if (cur.sentences.length === 1) return toast('La lección necesita al menos una oración');
+  if (!confirm('¿Quitar esta oración?')) return;
+  cur.sentences.splice(ei, 1); ei = Math.max(0, ei - 1); fillSentence();
+};
+
+/* Lecciones */
+$('save').onclick = async () => { try { readForm(); await saveLesson(cur); lessons = await listLessons(); renderList(); toast('Lección guardada'); } catch (e) { fail(e); } };
+$('del').onclick = async () => {
+  if (!confirm('¿Eliminar esta lección completa?')) return;
+  try { await deleteLesson(cur.id); lessons = await listLessons(); } catch (e) { return fail(e); }
+  cur = lessons[0] || newLesson(0); if (!lessons.length) lessons.push(cur); ei = 0; fillForm();
+};
+$('add').onclick = () => { readForm(); cur = newLesson(lessons.length); lessons.push(cur); ei = 0; fillForm(); };
+$('list').onclick = e => {
+  const it = e.target.closest('.lesson-item'); if (!it) return;
+  readForm(); cur = lessons.find(l => l.id === it.dataset.id); ei = 0; fillForm();
+};
+let colorTimer = null;
+['cv', 'cn', 'ca'].forEach(id => $(id).oninput = e => {
+  settings.colors[id[1]] = e.target.value; applyColors(); preview();
+  clearTimeout(colorTimer); colorTimer = setTimeout(() => saveSettings(settings).catch(fail), 700);   // guarda al soltar
+});
+$('logo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { toast('Subiendo logo…'); settings.logo = await uploadMedia(f, 'logo'); await saveSettings(settings); preview(); toast('Logo guardado'); } catch (err) { fail(err); }
+};
+[...FIELDS, 'title', 'level'].forEach(k => $(k).addEventListener('change', preview));
+
+/* ===== Respaldo: exportar / restaurar ===== */
+const EXT = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a',
+  'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif',
+  'image/svg+xml': 'svg', 'image/avif': 'avif' };
+const MIME = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', webm: 'audio/webm',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', avif: 'image/avif' };
+const today = () => new Date().toISOString().slice(0, 10);
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('exportZip').onclick = async () => {
+  try {
+    readForm(); toast('Preparando respaldo…');
+    const zip = new JSZip(), files = new Map(); let missing = 0;
+    const pack = async v => {                       // guarda el archivo dentro del zip y devuelve su ruta
+      if (!v) return null; if (files.has(v)) return files.get(v);
+      let blob;
+      try { if (typeof v === 'string') { const r = await fetch(v); if (!r.ok) throw new Error(r.status); blob = await r.blob(); } else blob = v; }
+      catch (e) { missing++; return null; }
+      let ext = EXT[blob.type] || (typeof v === 'string' ? (v.split('?')[0].split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '') || 'bin';
+      if (ext.length > 5) ext = 'bin';
+      const path = `media/${files.size + 1}.${ext}`; zip.file(path, blob); files.set(v, path); return path;
+    };
+    const out = [];
+    for (const l of lessons) {
+      const sentences = [];
+      for (const s of l.sentences) sentences.push({ ...s, img: await pack(s.img), img3: await pack(s.img3), audio1: await pack(s.audio1), audio2: await pack(s.audio2) });
+      out.push({ id: l.id, order: l.order, title: l.title, level: l.level, sentences });
+    }
+    const logo = await pack(settings.logo);
+    zip.file('lessons.json', JSON.stringify({ app: 'vindex', version: 1, exportedAt: new Date().toISOString(), settings: { colors: settings.colors, logo }, lessons: out }, null, 2));
+    download(await zip.generateAsync({ type: 'blob' }), `vindex-respaldo-${today()}.zip`);
+    toast(missing ? `Respaldo listo, pero ${missing} archivo(s) no se pudieron descargar` : 'Respaldo descargado');
+  } catch (e) { fail(e); }
+};
+$('exportJson').onclick = () => {
+  readForm();
+  const data = { app: 'vindex-textos', exportedAt: new Date().toISOString(), lecciones: lessons.map(l => ({
+    titulo: l.title, nivel: l.level,
+    oraciones: l.sentences.map(s => ({ idioma_que_se_aprende: s.flag1, idioma_nativo: s.flag2, texto_que_se_aprende: s.text1, texto_nativo: s.text2 })) })) };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `vindex-textos-${today()}.json`);
+  toast('Textos descargados');
+};
+$('importZip').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const zip = await JSZip.loadAsync(f), jf = zip.file('lessons.json');
+    if (!jf) throw new Error('Ese archivo no es un respaldo de VINDEX');
+    const data = JSON.parse(await jf.async('string'));
+    if (data.app !== 'vindex') throw new Error('Ese archivo no es un respaldo de VINDEX');
+    if (!confirm(`Se restaurarán ${data.lessons.length} lección(es). Las que tengan el mismo identificador se reemplazarán. ¿Continuar?`)) return;
+    toast('Restaurando…');
+    const cache = new Map();
+    const unpack = async (path, folder) => {        // sube el archivo del zip al servicio actual
+      if (!path) return null; if (cache.has(path)) return cache.get(path);
+      const zf = zip.file(path); if (!zf) return null;
+      const ext = path.split('.').pop().toLowerCase(), blob = await zf.async('blob');
+      const v = await uploadMedia(new File([blob], path.split('/').pop(), { type: MIME[ext] || blob.type }), folder);
+      cache.set(path, v); return v;
+    };
+    for (const l of data.lessons) {
+      const sentences = [];
+      for (const s of l.sentences) sentences.push({ ...newSentence(), ...s, img: await unpack(s.img, 'images'), img3: await unpack(s.img3, 'images'), audio1: await unpack(s.audio1, 'audio'), audio2: await unpack(s.audio2, 'audio') });
+      await saveLesson({ id: l.id, order: l.order || 0, title: l.title, level: l.level, sentences });
+    }
+    if (data.settings) {
+      settings.colors = { ...settings.colors, ...(data.settings.colors || {}) };
+      const lg = await unpack(data.settings.logo, 'logo'); if (lg) settings.logo = lg;
+      await saveSettings(settings); applyColors();
+      $('cv').value = settings.colors.v; $('cn').value = settings.colors.n; $('ca').value = settings.colors.a;
+    }
+    lessons = await listLessons(); cur = lessons[0] || newLesson(0); if (!lessons.length) lessons.push(cur); ei = 0; fillForm();
+    toast('Respaldo restaurado');
+  } catch (err) { fail(err); }
+};
+
+/* Inicio */
+async function boot() {
+  settings = await getSettings(); applyColors();
+  $('cv').value = settings.colors.v; $('cn').value = settings.colors.n; $('ca').value = settings.colors.a;
+  lessons = await listLessons();
+  cur = lessons[0] || (lessons.push(newLesson(0)), lessons[0]);
+  fillForm();
+}
+function showLogin(msg) { $('login').hidden = false; $('lgErr').textContent = msg || ''; }
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); $('lgErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('lgEmail').value.trim(), password: $('lgPass').value });
+  if (error) { $('lgErr').textContent = error.status === 400 ? 'Correo o contraseña incorrectos.' : 'No se pudo iniciar sesión: ' + error.message; return; }
+  $('login').hidden = true; $('lgPass').value = ''; $('logout').hidden = false;
+  boot().catch(fail);
+};
+$('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+(async () => {
+  $('modeHint').textContent = REMOTE ? 'Modo compartido (Supabase).' : 'Modo local: los datos solo se guardan en este navegador. Completa config.js para compartirlos.';
+  if (!REMOTE) return boot();
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return showLogin();
+  $('logout').hidden = false;
+  boot().catch(fail);
+})();
+</script>
+</body>
+</html>
