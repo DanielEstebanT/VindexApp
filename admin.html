@@ -309,6 +309,18 @@ async function boot() {
   cur = lessons[0] || (lessons.push(newLesson(0)), lessons[0]);
   fillForm();
 }
+function configProblem() {
+  if (!window.VINDEX_CONFIG) return 'No se cargó config.js (falta el archivo o tiene un error de sintaxis, por ejemplo comillas mal puestas).';
+  if (!CFG.SUPABASE_URL) return 'Falta SUPABASE_URL en config.js.';
+  if (!CFG.SUPABASE_ANON_KEY) return 'Falta SUPABASE_ANON_KEY (la clave publishable) en config.js.';
+  if (!window.supabase) return 'No se cargó supabase.js (falta el archivo en el sitio publicado).';
+  return 'No se pudo iniciar la conexión.';
+}
+function showConfigError() {
+  $('login').hidden = false;
+  $('loginForm').innerHTML = '<h2>Sin conexión con Supabase</h2><p class="hint" style="color:#c62828;font-size:14px">' + configProblem() +
+    '</p><p class="hint">Corrige el archivo en el sitio publicado y recarga con Ctrl+F5. Mientras tanto el panel no se abre.</p>';
+}
 function showLogin(msg) { $('login').hidden = false; $('lgErr').textContent = msg || ''; }
 $('loginForm').onsubmit = async e => {
   e.preventDefault(); $('lgErr').textContent = '';
@@ -320,7 +332,11 @@ $('loginForm').onsubmit = async e => {
 $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   $('modeHint').textContent = REMOTE ? 'Modo compartido (Supabase).' : 'Modo local: los datos solo se guardan en este navegador. Completa config.js para compartirlos.';
-  if (!REMOTE) return boot();
+  if (!REMOTE) {
+    // En un sitio publicado, estar sin Supabase es un error de configuración: se avisa en vez de entrar en modo local
+    if (!['localhost', '127.0.0.1', ''].includes(location.hostname)) return showConfigError();
+    return boot();
+  }
   const { data } = await sb.auth.getSession();
   if (!data.session) return showLogin();
   $('logout').hidden = false;
