@@ -13,16 +13,26 @@ El profesor escribe cada oración **una sola vez** y la plataforma la adapta a c
 | 1 | Plantilla 1 | Subtítulos y audio en el idioma que se aprende y en el nativo |
 | 2 | Plantilla 1 | Subtítulos en ambos idiomas, audio solo del idioma que se aprende |
 | 3 | Plantilla 2 | Imagen propia, subtítulo y audio del idioma que se aprende |
-| 4 | — | Pendiente |
+| 4 (interactiva) | Plantillas 3 y 4 | Pregunta de sí/no con 5 segundos para responder |
 
-- Tras pulsar **Comenzar lección**, todo avanza solo: cada oración espera 8 segundos antes de pasar a la siguiente y, al cambiar de etapa, aparece un anuncio con el número.
-- Controles: **Regresar** (un toque reinicia el audio actual, dos toques vuelven al anterior), **Pausar / Continuar** y **Avanzar** (con un contador de los 8 segundos).
+- Tras pulsar **Comenzar lección**, todo avanza solo: cada oración espera 3 segundos antes de pasar a la siguiente y, al cambiar de etapa, aparece un anuncio con el número.
+- Controles: **Regresar** (un toque reinicia el audio actual, dos toques vuelven al anterior), **Pausar / Continuar** y **Avanzar** (con un contador de los 3 segundos).
 - Los textos de los botones salen en el idioma nativo del alumno (español, inglés, alemán o francés).
 
 ## Páginas
 
 - `index.html`: vista del alumno, sin inicio de sesión.
 - `admin.html`: panel del profesor, con correo y contraseña.
+
+### Sección interactiva (etapa 4)
+
+Es una por lección y es opcional. Al terminar las etapas 1 a 3, la plataforma elige **10 oraciones al azar** (y en orden aleatorio) entre las que tengan pregunta. Para cada una:
+
+1. Repite la etapa 3 de esa oración (imagen, subtítulo y audio).
+2. Muestra la pregunta en ambos idiomas, con los botones Sí / No en el idioma que se aprende y 5 segundos para responder, con sonido de reloj.
+3. Muestra la respuesta en el idioma que se aprende y suma el punto.
+
+Al final aparece el puntaje. En el panel del profesor, cada oración tiene un bloque **Sección interactiva** con la pregunta en ambos idiomas, la respuesta correcta (Sí o No) y un texto de respuesta opcional. Las oraciones sin pregunta no entran en la sección, y una lección sin preguntas termina en la etapa 3. No hace falta cambiar nada en Supabase.
 
 ### Escribir las oraciones
 
@@ -87,4 +97,4 @@ En el panel del profesor, la sección **Respaldo** permite:
 
 ## Ajustes rápidos
 
-En `shared.js`: `WAIT_MS` (espera entre oraciones, en milisegundos), `ANNOUNCE_MS` (duración del anuncio de etapa) y `LEAVE_MS` (transición entre oraciones).
+En `shared.js`: `WAIT_MS` (espera entre oraciones, en milisegundos), `ANNOUNCE_MS` (anuncio de etapa), `LEAVE_MS` (transición entre oraciones) y, para la sección interactiva, `QUESTIONS`, `ANSWER_SECONDS`, `FEEDBACK_MS`, `ANSWER_MS` y `HOLD_MS`.

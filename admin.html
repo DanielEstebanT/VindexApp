@@ -81,6 +81,27 @@
     <input type="file" id="img" accept="image/*"><div class="file" id="imgName"></div>
     <label>Imagen para la etapa 3 <small>(plantilla 2 · recuadro de 1317 × 558 px, proporción 2.36:1)</small></label>
     <input type="file" id="img3" accept="image/*"><div class="file" id="img3Name"></div>
+
+    <h2 style="margin-top:22px">Sección interactiva <small style="font-weight:400">(opcional)</small></h2>
+    <p class="hint">Pregunta de sí/no sobre esta oración. Cada lección toma 10 oraciones al azar entre las que tengan pregunta (si hay menos de 10, usa todas). <b id="qCount"></b></p>
+    <label>Pregunta en el idioma que se aprende</label>
+    <div class="tools" data-for="q1">
+      <button style="background:var(--cv)" data-c="v">Verbo</button>
+      <button style="background:var(--cn)" data-c="n">Sustantivo</button>
+      <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+    </div>
+    <textarea id="q1" style="min-height:70px"></textarea>
+    <label>Pregunta en el idioma nativo</label>
+    <div class="tools" data-for="q2">
+      <button style="background:var(--cv)" data-c="v">Verbo</button>
+      <button style="background:var(--cn)" data-c="n">Sustantivo</button>
+      <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+    </div>
+    <textarea id="q2" style="min-height:70px"></textarea>
+    <div class="row">
+      <div><label>Respuesta correcta</label><select id="qans"><option value="">Sin pregunta</option><option value="yes">Sí</option><option value="no">No</option></select></div>
+      <div><label>Texto de la respuesta <small>(idioma que se aprende, opcional)</small></label><input type="text" id="qa"></div>
+    </div>
     <div class="row" style="margin-top:16px">
       <button class="btn" id="save">Guardar lección</button>
       <button class="btn red" id="del">Eliminar lección</button>
@@ -112,7 +133,7 @@
 <script src="shared.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const FIELDS = ['flag1', 'flag2', 'text1', 'text2'];
+const FIELDS = ['flag1', 'flag2', 'text1', 'text2', 'q1', 'q2', 'qans', 'qa'];
 let lessons = [], cur = null, ei = 0, ps = 1, settings = null, ctrl = null;   // ps = etapa de la vista previa
 const root = document.documentElement;
 const sn = () => cur.sentences[ei];
@@ -132,9 +153,8 @@ function renderList() {
 }
 function renderBars() {
   $('exbar').innerHTML = cur.sentences.map((e, i) => `<button class="chip ${i === ei ? 'on' : ''}" data-i="${i}">Oración ${i + 1}</button>`).join('');
-  $('stagebar').innerHTML = [1, 2, 3, 4].map(n => n <= BUILT_STAGES
-    ? `<button class="chip ${n === ps ? 'on' : ''}" data-s="${n}">Etapa ${n}</button>`
-    : `<button class="chip" disabled style="opacity:.4;cursor:not-allowed">Etapa ${n} · pronto</button>`).join('');
+  $('stagebar').innerHTML = [1, 2, 3, 4].map(n => `<button class="chip ${n === ps ? 'on' : ''}" data-s="${n}">${n === 4 ? 'Interactiva' : 'Etapa ' + n}</button>`).join('');
+  $('qCount').textContent = 'Oraciones con pregunta en esta lección: ' + cur.sentences.filter(hasQuestion).length + ' de ' + cur.sentences.length + '.';
   $('stageHint').textContent = STAGE_NAMES[ps];
 }
 function fillForm() { $('title').value = cur.title; $('level').value = cur.level || ''; fillSentence(); }
@@ -154,6 +174,11 @@ function readForm() {
 function preview() {
   readForm();
   if (ctrl) ctrl.destroy();
+  if (ps === 4) {                                   // sección interactiva: esta oración con su pregunta
+    if (!hasQuestion(sn())) { $('prev').className = ''; $('prev').innerHTML = '<p class="hint">Esta oración no tiene pregunta. Escribe la pregunta y elige la respuesta correcta para verla aquí.</p>'; ctrl = null; return; }
+    ctrl = mountInteractive($('prev'), [sn()], { lesson: cur, settings, showStart: true, announce: false, onRestart: () => preview() });
+    return;
+  }
   // vista previa de la oración actual en la etapa elegida (mismo reproductor que ve el alumno)
   ctrl = mountPlayer($('prev'), [{ ex: exerciseFor(sn(), ps), stage: ps, k: ei, total: cur.sentences.length }], { lesson: cur, settings, showStart: true });
 }
@@ -264,7 +289,8 @@ $('exportJson').onclick = () => {
   readForm();
   const data = { app: 'vindex-textos', exportedAt: new Date().toISOString(), lecciones: lessons.map(l => ({
     titulo: l.title, nivel: l.level,
-    oraciones: l.sentences.map(s => ({ idioma_que_se_aprende: s.flag1, idioma_nativo: s.flag2, texto_que_se_aprende: s.text1, texto_nativo: s.text2 })) })) };
+    oraciones: l.sentences.map(s => ({ idioma_que_se_aprende: s.flag1, idioma_nativo: s.flag2, texto_que_se_aprende: s.text1, texto_nativo: s.text2,
+      pregunta_que_se_aprende: s.q1 || '', pregunta_nativo: s.q2 || '', respuesta_correcta: s.qans || '', texto_respuesta: s.qa || '' })) })) };
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `vindex-textos-${today()}.json`);
   toast('Textos descargados');
 };

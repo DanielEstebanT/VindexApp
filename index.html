@@ -34,15 +34,23 @@
   // etapa 1 con todas las oraciones, luego etapa 2, luego etapa 3…: todo seguido, sin botones intermedios
   const items = [];
   for (let st = 1; st <= BUILT_STAGES; st++) sentences.forEach((sn, k) => items.push({ ex: exerciseFor(sn, st), stage: st, k, total: sentences.length }));
-  let player = null;
+  let player = null, inter = null;
 
   function start(auto) {
+    if (inter) { inter.destroy(); inter = null; }
     if (player) player.destroy();
     if (!items.length) { host.innerHTML = '<div class="msg"><div>Esta lección aún no tiene oraciones.</div></div>'; return; }
-    player = mountPlayer(host, items, { lesson, settings, showStart: !auto, onFinish: showEnd });
+    // al terminar las etapas 1 a 3 sigue la sección interactiva (si la lección tiene preguntas)
+    player = mountPlayer(host, items, { lesson, settings, showStart: !auto, onFinish: () => (sentences.some(hasQuestion) ? startInteractive(true) : showEnd()) });
+  }
+  function startInteractive(announce) {
+    if (inter) inter.destroy();
+    if (player) { player.destroy(); player = null; }
+    inter = mountInteractive(host, pickQuestions(sentences), { lesson, settings, announce,
+      onRestart: what => (what === 'lesson' ? start(true) : startInteractive(true)) });
   }
   function showEnd() {
-    player.destroy(); host.classList.remove('fit');
+    if (player) player.destroy(); host.classList.remove('fit');
     host.innerHTML = `<div class="next-stage"><div><h2>${tr(nat, 'doneTitle', BUILT_STAGES)}</h2><p style="margin:10px 0 18px">${tr(nat, 'doneText')}</p>
       <button class="btn" id="again">${tr(nat, 'again')}</button></div></div>`;
     document.getElementById('again').onclick = () => start(true);   // vuelve a empezar de una vez

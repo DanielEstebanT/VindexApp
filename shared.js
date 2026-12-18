@@ -1,38 +1,45 @@
 /* VINDEX – código compartido (almacenamiento local + plantilla 1) */
 const DEFAULT_SETTINGS = { colors: { v: '#e11d1d', n: '#1d4ed8', a: '#15803d' }, logo: null };
-let WAIT_MS = 8000;
-const ANNOUNCE_MS = 1900;                 // duración del anuncio de etapa (ms)
-const LEAVE_MS = 220;                     // duración de la salida suave entre oraciones (ms)                       // espera entre una oración y la siguiente (ms)
+let WAIT_MS = 3000;
+let ANNOUNCE_MS = 1900;                 // duración del anuncio de etapa (ms)
+let LEAVE_MS = 220;                     // duración de la salida suave entre oraciones (ms)                       // espera entre una oración y la siguiente (ms)
+/* Sección interactiva (etapa 4) */
+let QUESTIONS = 10;          // preguntas por sección (se eligen al azar entre las oraciones que tengan pregunta)
+let ANSWER_SECONDS = 5;      // segundos para responder
+let FEEDBACK_MS = 1000;      // pausa tras responder, antes de mostrar la respuesta
+let ANSWER_MS = 3000;        // cuánto se ve la respuesta
+let HOLD_MS = 1000;          // pausa tras la oración repetida, antes de la pregunta
 const AUDIO = new Audio();                // UN solo audio para toda la lección: nunca suenan dos a la vez
 function stopAllAudio() { AUDIO.onended = AUDIO.ontimeupdate = AUDIO.onloadedmetadata = AUDIO.onerror = null; AUDIO.pause(); }
 const BRAND = 'VINDEX', TAGLINE = 'Learn German fast & effectively';   // fijos
-const BUILT_STAGES = 3;   // etapas ya construidas (la 4 vendrá después)
+const BUILT_STAGES = 3;   // etapas de oraciones; la sección interactiva (etapa 4) va aparte
 const STAGE_TEMPLATE = { 1: 't1', 2: 't1', 3: 't2' };
 const STAGE_NAMES = {
   1: 'Etapa 1 · Plantilla 1 · Subtítulos y audio en ambos idiomas',
   2: 'Etapa 2 · Plantilla 1 · Subtítulos en ambos idiomas, audio del idioma que se aprende',
-  3: 'Etapa 3 · Plantilla 2 · Imagen propia, subtítulo y audio del idioma que se aprende'
+  3: 'Etapa 3 · Plantilla 2 · Imagen propia, subtítulo y audio del idioma que se aprende',
+  4: 'Sección interactiva · Plantillas 3 y 4 · Pregunta sí/no con 5 segundos para responder'
 };
 const I18N = {
-  es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
+  es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', interactive: 'SECCIÓN INTERACTIVA', qStep: (i, n) => `Sección interactiva · ${i} de ${n}`, points: 'Puntos', ok: 'Correcto', bad: 'Incorrecto', timeout: 'Tiempo agotado', intDone: 'Sección interactiva completada', finalScore: (a, b) => `Puntaje: ${a} de ${b}`, intAgain: '↻ Repetir la sección interactiva', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
         repeat: '↻ Repetir audio', next: 'Continuar ›', level: 'NIVEL',
         step: (st, i, n) => `Etapa ${st} · Oración ${i} de ${n}`,
         red: 'PALABRAS ROJAS', verbs: 'Verbos', blue: 'PALABRAS AZULES', nouns: 'Sustantivos', green: 'PALABRAS VERDES', adjs: 'Adjetivos',
         imgTitle: 'IMAGEN', imgSub: 'Esta oración aún no tiene imagen',
         doneTitle: st => `Etapa ${st} completada`, doneText: 'La siguiente etapa se construye más adelante.', again: '↻ Volver a empezar' },
-  us: { start: '▶ Start lesson', stageWord: 'STAGE', back: '⏮ Back', pause: '⏸ Pause', resume: '▶ Resume', fwd: 'Forward ⏭', startNext: '▶ Next sentence', startStage: st => `▶ Start stage ${st}`,
+  us: { start: '▶ Start lesson', stageWord: 'STAGE', interactive: 'INTERACTIVE SECTION', qStep: (i, n) => `Interactive section · ${i} of ${n}`, points: 'Points', ok: 'Correct', bad: 'Wrong', timeout: 'Time is up', intDone: 'Interactive section complete', finalScore: (a, b) => `Score: ${a} of ${b}`, intAgain: '↻ Repeat the interactive section', back: '⏮ Back', pause: '⏸ Pause', resume: '▶ Resume', fwd: 'Forward ⏭', startNext: '▶ Next sentence', startStage: st => `▶ Start stage ${st}`,
         repeat: '↻ Repeat audio', next: 'Continue ›', level: 'LEVEL',
         step: (st, i, n) => `Stage ${st} · Sentence ${i} of ${n}`,
         red: 'RED WORDS', verbs: 'Verbs', blue: 'BLUE WORDS', nouns: 'Nouns', green: 'GREEN WORDS', adjs: 'Adjectives',
         imgTitle: 'IMAGE', imgSub: 'No image for this sentence yet',
         doneTitle: st => `Stage ${st} complete`, doneText: 'The next stage is coming later.', again: '↻ Start over' },
-  de: { start: '▶ Lektion starten', stageWord: 'STUFE', back: '⏮ Zurück', pause: '⏸ Pause', resume: '▶ Weiter', fwd: 'Vor ⏭', startNext: '▶ Nächster Satz', startStage: st => `▶ Stufe ${st} starten`,
+  de: { start: '▶ Lektion starten', stageWord: 'STUFE', interactive: 'INTERAKTIVER BEREICH', qStep: (i, n) => `Interaktiver Bereich · ${i} von ${n}`, points: 'Punkte', ok: 'Richtig', bad: 'Falsch', timeout: 'Zeit abgelaufen', intDone: 'Interaktiver Bereich abgeschlossen', finalScore: (a, b) => `Punktestand: ${a} von ${b}`, intAgain: '↻ Interaktiven Bereich wiederholen', back: '⏮ Zurück', pause: '⏸ Pause', resume: '▶ Weiter', fwd: 'Vor ⏭', startNext: '▶ Nächster Satz', startStage: st => `▶ Stufe ${st} starten`,
         repeat: '↻ Audio wiederholen', next: 'Weiter ›', level: 'NIVEAU',
         step: (st, i, n) => `Stufe ${st} · Satz ${i} von ${n}`,
         red: 'ROTE WÖRTER', verbs: 'Verben', blue: 'BLAUE WÖRTER', nouns: 'Nomen', green: 'GRÜNE WÖRTER', adjs: 'Adjektive',
         imgTitle: 'BILD', imgSub: 'Noch kein Bild für diesen Satz',
         doneTitle: st => `Stufe ${st} abgeschlossen`, doneText: 'Die nächste Stufe folgt später.', again: '↻ Von vorn beginnen' },
-  fr: { start: '▶ Commencer la leçon', stageWord: 'ÉTAPE', back: '⏮ Retour', pause: '⏸ Pause', resume: '▶ Reprendre', fwd: 'Avancer ⏭', startNext: '▶ Phrase suivante', startStage: st => `▶ Commencer l’étape ${st}`,
+  fr: { start: '▶ Commencer la leçon', stageWord: 'ÉTAPE', interactive: 'SECTION INTERACTIVE', qStep: (i, n) => `Section interactive · ${i} sur ${n}`, points: 'Points', ok: 'Correct', bad: 'Incorrect', timeout: 'Temps écoulé', intDone: 'Section interactive terminée', finalScore: (a, b) => `Score : ${a} sur ${b}`, intAgain: '↻ Refaire la section interactive', back: '⏮ Retour', pause: '⏸ Pause', resume: '▶ Reprendre', fwd: 'Avancer ⏭', startNext: '▶ Phrase suivante', startStage: st => `▶ Commencer l’étape ${st}`,
         repeat: '↻ Répéter l’audio', next: 'Continuer ›', level: 'NIVEAU',
         step: (st, i, n) => `Étape ${st} · Phrase ${i} sur ${n}`,
         red: 'MOTS ROUGES', verbs: 'Verbes', blue: 'MOTS BLEUS', nouns: 'Noms', green: 'MOTS VERTS', adjs: 'Adjectifs',
@@ -127,7 +134,8 @@ const mediaUrl = v => (!v ? null : typeof v === 'string' ? v : URL.createObjectU
 
 function newSentence() {
   return { id: 's' + Date.now() + Math.floor(Math.random() * 1000), flag1: 'de', flag2: 'es',
-    text1: '', text2: '', img: null, img3: null, audio1: null, audio2: null };
+    text1: '', text2: '', img: null, img3: null, audio1: null, audio2: null,
+    q1: '', q2: '', qans: '', qa: '' };   // sección interactiva (opcional)
 }
 function newLesson(order = 0) {
   return { id: 'l' + Date.now(), order, title: 'Lección nueva', level: 'A1', sentences: [newSentence()] };
@@ -152,20 +160,28 @@ function parseLines(txt) {
 }
 
 /* ---------- Plantilla 1 ---------- */
+function headerHTML(lesson, settings, L, stageNo, info, score) {
+  const logo = settings.logo ? `<img src="${mediaUrl(settings.logo)}" alt="">` : `<span class="logo-fallback">🦅</span>`;
+  return `<header class="glass top">
+      <div class="logo">${logo}</div>
+      <div class="brand"><h1>${BRAND}</h1><p>${TAGLINE}</p></div>
+      <div class="stage-info">${score != null ? `<span class="score">⭐ ${L('points')}: ${score}</span>` : ''}<span class="step-dots">${[1, 2, 3, 4].map(n => `<i class="${n === stageNo ? 'on' : ''}"></i>`).join('')}</span><b>${info}</b></div>
+      <div class="level"><b>${esc((lesson.level || 'A1').split(' ')[0])}</b><small>${L('level')}</small></div>
+    </header>`;
+}
+function legendFooterHTML(L) {
+  return `<footer class="glass legend">
+      <div><span class="ico r">🏃</span><p class="w-v"><b>${L('red')}</b><br>${L('verbs')}</p></div><hr>
+      <div><span class="ico b">🧊</span><p class="w-n"><b>${L('blue')}</b><br>${L('nouns')}</p></div><hr>
+      <div><span class="ico g">🏷️</span><p class="w-a"><b>${L('green')}</b><br>${L('adjs')}</p></div>
+    </footer>`;
+}
 function stageHTML(ex, lesson, settings, stageNo, index, total, showStart) {
-  const logo = settings.logo
-    ? `<img src="${mediaUrl(settings.logo)}" alt="">`
-    : `<span class="logo-fallback">🦅</span>`;
   const L = (k, ...a) => tr(ex.flag2, k, ...a);   // la interfaz va en el idioma nativo
   const t2 = ex.template === 't2';                // plantilla 2: un solo subtítulo y leyenda lateral
   return `
   <div class="stage${t2 ? ' t2' : ''}">
-    <header class="glass top">
-      <div class="logo">${logo}</div>
-      <div class="brand"><h1>${BRAND}</h1><p>${TAGLINE}</p></div>
-      <div class="stage-info"><span class="step-dots">${[1, 2, 3, 4].map(n => `<i class="${n === stageNo ? 'on' : ''}"></i>`).join('')}</span><b>${L('step', stageNo, index + 1, total)}</b></div>
-      <div class="level"><b>${esc((lesson.level || 'A1').split(' ')[0])}</b><small>${L('level')}</small></div>
-    </header>
+    ${headerHTML(lesson, settings, L, stageNo, stageNo === 4 ? L('qStep', index + 1, total) : L('step', stageNo, index + 1, total), ex._score)}
     <section class="glass panel p1"><div class="ribbon f-${ex.flag1}"></div><div class="txt" data-p="1"></div></section>
     ${t2 ? '' : `<section class="glass panel p2"><div class="ribbon f-${ex.flag2}"></div><div class="txt" data-p="2"></div></section>`}
     <section class="imgbox">
@@ -200,7 +216,7 @@ function segmentsFor(ex, stage) {
 
 /* Reproductor: recorre `items` solo, con espera entre oraciones y controles Regresar / Pausar / Avanzar.
    items = [{ ex, stage, k, total }]  ·  onFinish() se llama al terminar el último. */
-function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish } = {}) {
+function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish, waitMs = null } = {}) {
   stopAllAudio();
   host.classList.add('fit');
   host.style.setProperty('--cv', settings.colors.v);
@@ -210,7 +226,7 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
   let stageEl = null, rendered = -1, imgUrl = null;
   let token = 0, pending = null, paused = false, phase = 'idle';
   let waitTimer = null, waitRemain = 0, waitStartedAt = 0, resumeWait = null, cdTimer = null;
-  let cur = { i: 0, s: 0 };
+  let cur = { i: 0, s: 0 }, begun = false;
   const urlCache = new WeakMap();
   const urlFor = b => { if (typeof b === 'string') return b; if (!urlCache.has(b)) urlCache.set(b, URL.createObjectURL(b)); return urlCache.get(b); };
   const $ = q => host.querySelector(q);
@@ -225,7 +241,7 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
     if (imgUrl && imgUrl.startsWith('blob:')) URL.revokeObjectURL(imgUrl);
     imgUrl = mediaUrl(it.ex.img);
     cur.i = i;
-    host.innerHTML = stageHTML({ ...it.ex, _imgUrl: imgUrl }, lesson, settings, it.stage, it.k, it.total, overlay);
+    host.innerHTML = stageHTML({ ...it.ex, _imgUrl: imgUrl, _score: it.score }, lesson, settings, it.stage, it.k, it.total, overlay);
     stageEl = $('.stage'); rendered = i; scale();
     if (animate) stageEl.classList.add('enter');
   }
@@ -296,10 +312,10 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
     });
   }
   /* Anuncio al cambiar de etapa */
-  function showAnnounce(stage) {
+  function showAnnounce(small, big) {
     const el = document.createElement('div');
     el.className = 'announce';
-    el.innerHTML = `<small>${L('stageWord')}</small><b>${stage}</b>`;
+    el.innerHTML = `<small>${small}</small><b>${big}</b>`;
     stageEl.appendChild(el);
     setTimeout(() => el.remove(), ANNOUNCE_MS);
   }
@@ -332,16 +348,22 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
         const ok = await playSeg(segs[k], segs[k].panels.map(n => P[n]).filter(Boolean), tok);
         if (tok !== token || !ok) return;
       }
-      const ok = await waitFor(WAIT_MS);                 // pausa antes de la siguiente oración
+      const ok = await waitFor(waitMs == null ? WAIT_MS : waitMs);   // pausa antes de la siguiente oración
       if (tok !== token || !ok) return;
       go(i + 1, 0);
     };
-    // al entrar a una etapa nueva se anuncia el número y luego arranca el audio
-    if (changed && s === 0 && it.k === 0 && i > 0 && items[i - 1].stage !== it.stage) {
-      showAnnounce(it.stage);
+    // al entrar a una etapa nueva (o a la sección interactiva) se anuncia y luego arranca el audio
+    const first = !begun; begun = true;
+    const stageChange = changed && s === 0 && it.k === 0 && i > 0 && items[i - 1].stage !== it.stage;
+    if (it.announce && first && s === 0) {
+      showAnnounce(L('interactive'), '?');
+      setTimeout(() => { if (tok === token) run(); }, ANNOUNCE_MS);
+    } else if (stageChange) {
+      showAnnounce(L('stageWord'), it.stage);
       setTimeout(() => { if (tok === token) run(); }, ANNOUNCE_MS);
     } else run();
   }
+
   /* Regresar: un toque reinicia el audio actual; dos toques seguidos vuelven al audio anterior */
   let lastBack = 0;
   function back() {
@@ -366,6 +388,7 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
 
   if (host._h) host.removeEventListener('click', host._h);   // evita clics acumulados de montajes anteriores
   host._h = e => {
+    FX.unlock();
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'start') go(0, 0);
     else if (act === 'back') back();
@@ -380,4 +403,122 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
     stop() { token++; if (pending) { pending(false); pending = null; } clearTimeout(waitTimer); clearInterval(cdTimer); stopAllAudio(); },
     destroy() { this.stop(); if (host._ro) host._ro.disconnect(); host.removeEventListener('click', host._h); }
   };
+}
+
+
+/* ===================== Sección interactiva (etapa 4) ===================== */
+const YESNO = { es: ['Sí', 'No'], us: ['Yes', 'No'], de: ['Ja', 'Nein'], fr: ['Oui', 'Non'] };
+const hasQuestion = sn => !!(sn.q1 && sn.q1.trim() && (sn.qans === 'yes' || sn.qans === 'no'));
+/* Elige hasta QUESTIONS oraciones con pregunta, al azar y en orden aleatorio */
+function pickQuestions(sentences, n = QUESTIONS) {
+  const pool = sentences.filter(hasQuestion);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+/* Sonido de reloj (se genera con Web Audio: no necesita archivos) */
+const FX = {
+  ctx: null,
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  tick(high) {
+    if (!this.ctx) return;
+    try {
+      const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'square'; o.frequency.value = high ? 1500 : 1000;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.06);
+    } catch (e) {}
+  }
+};
+function fitStage(host) {
+  const scale = () => { const st = host.querySelector('.stage'); if (st) st.style.transform = `scale(${host.clientWidth / 1920})`; };
+  if (host._ro) host._ro.disconnect();
+  host._ro = new ResizeObserver(scale); host._ro.observe(host); scale();
+}
+const qLines = t => (t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<p class="on">${fmt(x)}</p>`).join('');
+const qSize = t => { const n = (t || '').length; return n < 60 ? 54 : n < 120 ? 44 : 34; };
+
+/* Plantilla 3: pregunta en ambos idiomas, Sí / No y contador */
+function questionHTML(sn, lesson, settings, i, total, score) {
+  const L = (k, ...a) => tr(sn.flag2, k, ...a), w = YESNO[sn.flag1] || YESNO.es;
+  return `<div class="stage t3">
+    ${headerHTML(lesson, settings, L, 4, L('qStep', i + 1, total), score)}
+    <section class="glass panel q1"><div class="ribbon f-${sn.flag1}"></div><div class="txt" style="font-size:${qSize(sn.q1)}px">${qLines(sn.q1)}</div></section>
+    <section class="glass panel q2"><div class="ribbon f-${sn.flag2}"></div><div class="txt" style="font-size:${qSize(sn.q2)}px">${qLines(sn.q2)}</div></section>
+    <button class="glass ansbtn yes" data-ans="yes">${esc(w[0])}</button>
+    <button class="glass ansbtn no" data-ans="no">${esc(w[1])}</button>
+    <div class="glass count"><b>${ANSWER_SECONDS}</b></div>
+    ${legendFooterHTML(L)}
+  </div>`;
+}
+/* Plantilla 4: la respuesta en el idioma que se aprende */
+function answerHTML(sn, lesson, settings, i, total, score, verdict) {
+  const L = (k, ...a) => tr(sn.flag2, k, ...a), w = YESNO[sn.flag1] || YESNO.es;
+  const word = sn.qans === 'yes' ? w[0] : w[1], extra = (sn.qa || '').trim();
+  const vt = verdict === 'ok' ? '✓ ' + L('ok') : verdict === 'bad' ? '✗ ' + L('bad') : '⏱ ' + L('timeout');
+  return `<div class="stage t4">
+    ${headerHTML(lesson, settings, L, 4, L('qStep', i + 1, total), score)}
+    <section class="glass panel ap"><div class="ribbon f-${sn.flag1}"></div><div class="txt"><p class="on big">${esc(word)}</p>${extra ? `<p class="on sub">${fmt(extra)}</p>` : ''}</div></section>
+    <div class="verdict ${verdict}">${vt}</div>
+    ${legendFooterHTML(L)}
+  </div>`;
+}
+
+/* Recorre las oraciones elegidas: repite la etapa 3 → pregunta (5 s) → respuesta → siguiente */
+function mountInteractive(host, sentences, { lesson, settings, showStart = false, announce = true, onRestart } = {}) {
+  const total = sentences.length;
+  let token = 0, timers = [], tickTimer = null, player = null, score = 0;
+  const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+  const clearAll = () => { timers.forEach(clearTimeout); timers = []; clearInterval(tickTimer); };
+  function paint(html) {
+    if (player) { player.destroy(); player = null; }
+    host.classList.add('fit');
+    host.style.setProperty('--cv', settings.colors.v); host.style.setProperty('--cn', settings.colors.n); host.style.setProperty('--ca', settings.colors.a);
+    host.innerHTML = html; fitStage(host);
+  }
+  function present(i) {
+    const tok = ++token; clearAll(); stopAllAudio();
+    if (i >= total) return finish();
+    if (player) player.destroy();
+    player = mountPlayer(host, [{ ex: exerciseFor(sentences[i], 3), stage: 4, k: i, total, score: i > 0 ? score : null, announce: i === 0 && announce }],
+      { lesson, settings, showStart: showStart && i === 0, waitMs: HOLD_MS, onFinish: () => { if (tok === token) ask(i); } });
+  }
+  function ask(i) {
+    const tok = ++token; clearAll(); stopAllAudio();
+    const sn = sentences[i];
+    paint(questionHTML(sn, lesson, settings, i, total, i > 0 ? score : null));
+    let remaining = ANSWER_SECONDS, done = false;
+    const box = host.querySelector('.count'), cnt = box.querySelector('b');
+    const show = () => { cnt.textContent = remaining; box.classList.toggle('low', remaining <= 2); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); };
+    const finishAsk = chosen => {                       // chosen: 'yes' | 'no' | null (se acabó el tiempo)
+      if (done) return; done = true; clearInterval(tickTimer);
+      const ok = chosen === sn.qans; if (ok) score++;
+      host.querySelectorAll('[data-ans]').forEach(b => { b.disabled = true; if (b.dataset.ans === sn.qans) b.classList.add('right'); else if (b.dataset.ans === chosen) b.classList.add('wrong'); });
+      later(() => { if (tok === token) reveal(i, chosen === null ? 'timeout' : ok ? 'ok' : 'bad'); }, FEEDBACK_MS);
+    };
+    show(); FX.tick(true);
+    tickTimer = setInterval(() => {
+      remaining--;
+      if (remaining <= 0) { cnt.textContent = 0; finishAsk(null); } else { show(); FX.tick(remaining % 2 === 0); }
+    }, 1000);
+    if (host._h) host.removeEventListener('click', host._h);
+    host._h = e => { FX.unlock(); const b = e.target.closest('[data-ans]'); if (b && tok === token) finishAsk(b.dataset.ans); };
+    host.addEventListener('click', host._h);
+  }
+  function reveal(i, verdict) {
+    const tok = ++token; clearAll();
+    paint(answerHTML(sentences[i], lesson, settings, i, total, i > 0 ? score : null, verdict));
+    later(() => { if (tok === token) present(i + 1); }, ANSWER_MS);
+  }
+  function finish() {
+    clearAll(); if (player) { player.destroy(); player = null; }
+    const L = (k, ...a) => tr(sentences[0].flag2, k, ...a);
+    host.classList.remove('fit'); if (host._ro) host._ro.disconnect();
+    host.innerHTML = `<div class="next-stage"><div><h2>${L('intDone')}</h2><p style="font-size:34px;margin:12px 0 18px">${L('finalScore', score, total)}</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-end="inter">${L('intAgain')}</button><button class="btn ghost" data-end="lesson">${L('again')}</button></div></div></div>`;
+    if (host._h) host.removeEventListener('click', host._h);
+    host._h = e => { FX.unlock(); const b = e.target.closest('[data-end]'); if (b && onRestart) onRestart(b.dataset.end); };
+    host.addEventListener('click', host._h);
+  }
+  present(0);
+  return { destroy() { token++; clearAll(); if (player) player.destroy(); stopAllAudio(); if (host._h) host.removeEventListener('click', host._h); if (host._ro) host._ro.disconnect(); } };
 }
