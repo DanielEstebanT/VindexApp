@@ -5,7 +5,7 @@ let ANNOUNCE_MS = 1900;                 // duración del anuncio de etapa (ms)
 let LEAVE_MS = 220;                     // duración de la salida suave entre oraciones (ms)                       // espera entre una oración y la siguiente (ms)
 /* Sección interactiva (etapa 4) */
 let QUESTIONS = 10;          // preguntas por sección (se eligen al azar entre las oraciones que tengan pregunta)
-let ANSWER_SECONDS = 5;      // segundos para responder
+let ANSWER_SECONDS = 10;     // segundos para responder (cuentan desde que termina el audio de la pregunta)
 let FEEDBACK_MS = 1000;      // pausa tras responder, antes de mostrar la respuesta
 let ANSWER_MS = 3000;        // cuánto se ve la respuesta
 let HOLD_MS = 1000;          // pausa tras la oración repetida, antes de la pregunta
@@ -18,7 +18,7 @@ const STAGE_NAMES = {
   1: 'Etapa 1 · Plantilla 1 · Subtítulos y audio en ambos idiomas',
   2: 'Etapa 2 · Plantilla 1 · Subtítulos en ambos idiomas, audio del idioma que se aprende',
   3: 'Etapa 3 · Plantilla 2 · Imagen propia, subtítulo y audio del idioma que se aprende',
-  4: 'Sección interactiva · Plantillas 3 y 4 · Pregunta sí/no con 5 segundos para responder'
+  4: 'Sección interactiva · Plantillas 3 y 4 · Pregunta sí/no con 10 segundos para responder'
 };
 const I18N = {
   es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', interactive: 'SECCIÓN INTERACTIVA', qStep: (i, n) => `Sección interactiva · ${i} de ${n}`, points: 'Puntos', ok: 'Correcto', bad: 'Incorrecto', timeout: 'Tiempo agotado', intDone: 'Sección interactiva completada', finalScore: (a, b) => `Puntaje: ${a} de ${b}`, intAgain: '↻ Repetir la sección interactiva', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
@@ -135,7 +135,7 @@ const mediaUrl = v => (!v ? null : typeof v === 'string' ? v : URL.createObjectU
 function newSentence() {
   return { id: 's' + Date.now() + Math.floor(Math.random() * 1000), flag1: 'de', flag2: 'es',
     text1: '', text2: '', img: null, img3: null, audio1: null, audio2: null,
-    q1: '', q2: '', qans: '', qa: '' };   // sección interactiva (opcional)
+    q1: '', q2: '', qans: '', qa: '', qaudio: null };   // sección interactiva (opcional)
 }
 function newLesson(order = 0) {
   return { id: 'l' + Date.now(), order, title: 'Lección nueva', level: 'A1', sentences: [newSentence()] };
@@ -364,6 +364,12 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
     } else run();
   }
 
+  /* Avanzar: pasa al siguiente audio; si ya es el último de la oración (o está en la espera), pasa a la siguiente oración */
+  function fwd() {
+    const it = items[cur.i], segs = segmentsFor(it.ex, it.stage);
+    if (phase !== 'wait' && cur.s < segs.length - 1) return go(cur.i, cur.s + 1);
+    go(cur.i + 1, 0);
+  }
   /* Regresar: un toque reinicia el audio actual; dos toques seguidos vuelven al audio anterior */
   let lastBack = 0;
   function back() {
@@ -392,7 +398,7 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'start') go(0, 0);
     else if (act === 'back') back();
-    else if (act === 'fwd') go(cur.i + 1, 0);                // salta a la siguiente oración
+    else if (act === 'fwd') fwd();
     else if (act === 'toggle') toggle();
   };
   host.addEventListener('click', host._h);
@@ -463,7 +469,7 @@ function answerHTML(sn, lesson, settings, i, total, score, verdict) {
   </div>`;
 }
 
-/* Recorre las oraciones elegidas: repite la etapa 3 → pregunta (5 s) → respuesta → siguiente */
+/* Recorre las oraciones elegidas: repite la etapa 3 → pregunta (10 s) → respuesta → siguiente */
 function mountInteractive(host, sentences, { lesson, settings, showStart = false, announce = true, onRestart } = {}) {
   const total = sentences.length;
   let token = 0, timers = [], tickTimer = null, player = null, score = 0;
@@ -478,6 +484,7 @@ function mountInteractive(host, sentences, { lesson, settings, showStart = false
   function present(i) {
     const tok = ++token; clearAll(); stopAllAudio();
     if (i >= total) return finish();
+    if (typeof sentences[i].qaudio === 'string') { const pre = new Audio(); pre.preload = 'auto'; pre.src = sentences[i].qaudio; }
     if (player) player.destroy();
     player = mountPlayer(host, [{ ex: exerciseFor(sentences[i], 3), stage: 4, k: i, total, score: i > 0 ? score : null, announce: i === 0 && announce }],
       { lesson, settings, showStart: showStart && i === 0, waitMs: HOLD_MS, onFinish: () => { if (tok === token) ask(i); } });
@@ -486,20 +493,29 @@ function mountInteractive(host, sentences, { lesson, settings, showStart = false
     const tok = ++token; clearAll(); stopAllAudio();
     const sn = sentences[i];
     paint(questionHTML(sn, lesson, settings, i, total, i > 0 ? score : null));
-    let remaining = ANSWER_SECONDS, done = false;
+    let remaining = ANSWER_SECONDS, done = false, counting = false;
     const box = host.querySelector('.count'), cnt = box.querySelector('b');
     const show = () => { cnt.textContent = remaining; box.classList.toggle('low', remaining <= 2); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); };
     const finishAsk = chosen => {                       // chosen: 'yes' | 'no' | null (se acabó el tiempo)
-      if (done) return; done = true; clearInterval(tickTimer);
+      if (done) return; done = true; clearInterval(tickTimer); stopAllAudio();
       const ok = chosen === sn.qans; if (ok) score++;
       host.querySelectorAll('[data-ans]').forEach(b => { b.disabled = true; if (b.dataset.ans === sn.qans) b.classList.add('right'); else if (b.dataset.ans === chosen) b.classList.add('wrong'); });
       later(() => { if (tok === token) reveal(i, chosen === null ? 'timeout' : ok ? 'ok' : 'bad'); }, FEEDBACK_MS);
     };
-    show(); FX.tick(true);
-    tickTimer = setInterval(() => {
-      remaining--;
-      if (remaining <= 0) { cnt.textContent = 0; finishAsk(null); } else { show(); FX.tick(remaining % 2 === 0); }
-    }, 1000);
+    const startCount = () => {                          // la cuenta regresiva arranca al terminar el audio de la pregunta
+      if (done || counting || tok !== token) return; counting = true;
+      box.classList.remove('listening'); show(); FX.tick(true);
+      tickTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) { cnt.textContent = 0; finishAsk(null); } else { show(); FX.tick(remaining % 2 === 0); }
+      }, 1000);
+    };
+    if (sn.qaudio) {
+      box.classList.add('listening');
+      AUDIO.onended = startCount; AUDIO.onerror = startCount;
+      AUDIO.src = typeof sn.qaudio === 'string' ? sn.qaudio : mediaUrl(sn.qaudio);
+      AUDIO.play().catch(e => { if (e.name !== 'AbortError') startCount(); });
+    } else startCount();
     if (host._h) host.removeEventListener('click', host._h);
     host._h = e => { FX.unlock(); const b = e.target.closest('[data-ans]'); if (b && tok === token) finishAsk(b.dataset.ans); };
     host.addEventListener('click', host._h);

@@ -91,6 +91,8 @@
       <button style="background:var(--ca)" data-c="a">Adjetivo</button>
     </div>
     <textarea id="q1" style="min-height:70px"></textarea>
+    <label>Audio de la pregunta <small>(idioma que se aprende, opcional · el contador de 10 segundos empieza al terminar)</small></label>
+    <input type="file" id="qaudio" accept="audio/*"><audio id="qaudioPlayer" controls hidden></audio>
     <label>Pregunta en el idioma nativo</label>
     <div class="tools" data-for="q2">
       <button style="background:var(--cv)" data-c="v">Verbo</button>
@@ -164,7 +166,8 @@ function fillSentence() {
   $('imgName').textContent = e.img ? 'Imagen cargada ✓' : 'Sin imagen';
   $('img3Name').textContent = e.img3 ? 'Imagen cargada ✓' : 'Sin imagen';
   [1, 2].forEach(n => { const a = $('a' + n), b = e['audio' + n]; a.hidden = !b; if (b) a.src = mediaUrl(b); });
-  ['img', 'img3', 'audio1', 'audio2'].forEach(id => $(id).value = '');
+  ['img', 'img3', 'audio1', 'audio2', 'qaudio'].forEach(id => $(id).value = '');
+  $('qaudioPlayer').hidden = !e.qaudio; if (e.qaudio) $('qaudioPlayer').src = mediaUrl(e.qaudio);
   renderList(); renderBars(); preview();
 }
 function readForm() {
@@ -200,6 +203,15 @@ function preview() {
     sn()['audio' + n] = await uploadMedia(f, 'audio'); $('a' + n).src = mediaUrl(sn()['audio' + n]); $('a' + n).hidden = false; preview(); toast('Audio listo');
   } catch (err) { fail(err); }
 });
+
+$('qaudio').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    toast('Subiendo audio…');
+    sn().qaudio = await uploadMedia(f, 'audio'); $('qaudioPlayer').src = mediaUrl(sn().qaudio); $('qaudioPlayer').hidden = false;
+    ps = 4; renderBars(); preview(); toast('Audio listo');
+  } catch (err) { fail(err); }
+};
 
 /* Botones de color: envuelven la selección */
 document.querySelectorAll('.tools').forEach(bar => bar.onclick = e => {
@@ -276,7 +288,7 @@ $('exportZip').onclick = async () => {
     const out = [];
     for (const l of lessons) {
       const sentences = [];
-      for (const s of l.sentences) sentences.push({ ...s, img: await pack(s.img), img3: await pack(s.img3), audio1: await pack(s.audio1), audio2: await pack(s.audio2) });
+      for (const s of l.sentences) sentences.push({ ...s, img: await pack(s.img), img3: await pack(s.img3), audio1: await pack(s.audio1), audio2: await pack(s.audio2), qaudio: await pack(s.qaudio) });
       out.push({ id: l.id, order: l.order, title: l.title, level: l.level, sentences });
     }
     const logo = await pack(settings.logo);
@@ -313,7 +325,7 @@ $('importZip').onchange = async e => {
     };
     for (const l of data.lessons) {
       const sentences = [];
-      for (const s of l.sentences) sentences.push({ ...newSentence(), ...s, img: await unpack(s.img, 'images'), img3: await unpack(s.img3, 'images'), audio1: await unpack(s.audio1, 'audio'), audio2: await unpack(s.audio2, 'audio') });
+      for (const s of l.sentences) sentences.push({ ...newSentence(), ...s, img: await unpack(s.img, 'images'), img3: await unpack(s.img3, 'images'), audio1: await unpack(s.audio1, 'audio'), audio2: await unpack(s.audio2, 'audio'), qaudio: await unpack(s.qaudio, 'audio') });
       await saveLesson({ id: l.id, order: l.order || 0, title: l.title, level: l.level, sentences });
     }
     if (data.settings) {

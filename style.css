@@ -151,3 +151,5 @@ audio{width:100%;margin-top:6px;height:34px}
 .verdict.ok{color:#15803d}.verdict.bad{color:#c62828}.verdict.timeout{color:#b45309}
 .t4 .legend{left:32px;top:882px;width:1856px;height:126px}
 @media (prefers-reduced-motion:reduce){.count.pulse b{animation:none}}
+.count.listening b{opacity:.35}
+.count.listening::after{content:'🔊';position:absolute;right:14px;bottom:8px;font-size:34px}
