@@ -18,6 +18,7 @@
       <label><input type="color" id="cv"> Verbos</label>
       <label><input type="color" id="cn"> Sustantivos</label>
       <label><input type="color" id="ca"> Adjetivos</label>
+      <label><input type="color" id="cp"> Pronombres</label>
     </div>
     <label>Logo (opcional)</label>
     <input type="file" id="logo" accept="image/*">
@@ -62,6 +63,7 @@
       <button style="background:var(--cv)" data-c="v">Verbo</button>
       <button style="background:var(--cn)" data-c="n">Sustantivo</button>
       <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+      <button style="background:var(--cp)" data-c="p">Pronombre</button>
     </div>
     <textarea id="text1" placeholder="Una línea por frase. Selecciona una palabra y pulsa su color."></textarea>
     <label>Audio en el idioma que se aprende <small>(etapas 1, 2 y 3)</small></label>
@@ -72,6 +74,7 @@
       <button style="background:var(--cv)" data-c="v">Verbo</button>
       <button style="background:var(--cn)" data-c="n">Sustantivo</button>
       <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+      <button style="background:var(--cp)" data-c="p">Pronombre</button>
     </div>
     <textarea id="text2"></textarea>
     <label>Audio en el idioma nativo <small>(solo etapa 1)</small></label>
@@ -89,6 +92,7 @@
       <button style="background:var(--cv)" data-c="v">Verbo</button>
       <button style="background:var(--cn)" data-c="n">Sustantivo</button>
       <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+      <button style="background:var(--cp)" data-c="p">Pronombre</button>
     </div>
     <textarea id="q1" style="min-height:70px"></textarea>
     <label>Audio de la pregunta <small>(idioma que se aprende, opcional · el contador de 10 segundos empieza al terminar)</small></label>
@@ -98,6 +102,7 @@
       <button style="background:var(--cv)" data-c="v">Verbo</button>
       <button style="background:var(--cn)" data-c="n">Sustantivo</button>
       <button style="background:var(--ca)" data-c="a">Adjetivo</button>
+      <button style="background:var(--cp)" data-c="p">Pronombre</button>
     </div>
     <textarea id="q2" style="min-height:70px"></textarea>
     <div class="row">
@@ -147,7 +152,7 @@ function fail(e) {
     ? 'Sin permiso: tu correo no está en la lista de profesores.' : 'No se pudo guardar: ' + m);
 }
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1600); }
-function applyColors() { ['v', 'n', 'a'].forEach(k => root.style.setProperty('--c' + k, settings.colors[k])); }
+function applyColors() { ['v', 'n', 'a', 'p'].forEach(k => root.style.setProperty('--c' + k, settings.colors[k])); }
 ['flag1', 'flag2'].forEach(id => $(id).innerHTML = Object.entries(FLAGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
 
 function renderList() {
@@ -251,7 +256,7 @@ $('list').onclick = e => {
   readForm(); cur = lessons.find(l => l.id === it.dataset.id); ei = 0; fillForm();
 };
 let colorTimer = null;
-['cv', 'cn', 'ca'].forEach(id => $(id).oninput = e => {
+['cv', 'cn', 'ca', 'cp'].forEach(id => $(id).oninput = e => {
   settings.colors[id[1]] = e.target.value; applyColors(); preview();
   clearTimeout(colorTimer); colorTimer = setTimeout(() => saveSettings(settings).catch(fail), 700);   // guarda al soltar
 });
@@ -332,7 +337,7 @@ $('importZip').onchange = async e => {
       settings.colors = { ...settings.colors, ...(data.settings.colors || {}) };
       const lg = await unpack(data.settings.logo, 'logo'); if (lg) settings.logo = lg;
       await saveSettings(settings); applyColors();
-      $('cv').value = settings.colors.v; $('cn').value = settings.colors.n; $('ca').value = settings.colors.a;
+      $('cv').value = settings.colors.v; $('cn').value = settings.colors.n; $('ca').value = settings.colors.a; $('cp').value = settings.colors.p;
     }
     lessons = await listLessons(); cur = lessons[0] || newLesson(0); if (!lessons.length) lessons.push(cur); ei = 0; fillForm();
     toast('Respaldo restaurado');
@@ -342,7 +347,7 @@ $('importZip').onchange = async e => {
 /* Inicio */
 async function boot() {
   settings = await getSettings(); applyColors();
-  $('cv').value = settings.colors.v; $('cn').value = settings.colors.n; $('ca').value = settings.colors.a;
+  $('cv').value = settings.colors.v; $('cn').value = settings.colors.n; $('ca').value = settings.colors.a; $('cp').value = settings.colors.p;
   lessons = await listLessons();
   cur = lessons[0] || (lessons.push(newLesson(0)), lessons[0]);
   fillForm();

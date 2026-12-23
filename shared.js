@@ -1,5 +1,5 @@
 /* VINDEX – código compartido (almacenamiento local + plantilla 1) */
-const DEFAULT_SETTINGS = { colors: { v: '#e11d1d', n: '#1d4ed8', a: '#15803d' }, logo: null };
+const DEFAULT_SETTINGS = { colors: { v: '#e11d1d', n: '#1d4ed8', a: '#15803d', p: '#7e22ce' }, logo: null };
 let WAIT_MS = 3000;
 let ANNOUNCE_MS = 1900;                 // duración del anuncio de etapa (ms)
 let LEAVE_MS = 220;                     // duración de la salida suave entre oraciones (ms)                       // espera entre una oración y la siguiente (ms)
@@ -21,28 +21,28 @@ const STAGE_NAMES = {
   4: 'Sección interactiva · Plantillas 3 y 4 · Pregunta sí/no con 10 segundos para responder'
 };
 const I18N = {
-  es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', interactive: 'SECCIÓN INTERACTIVA', qStep: (i, n) => `Sección interactiva · ${i} de ${n}`, points: 'Puntos', ok: 'Correcto', bad: 'Incorrecto', timeout: 'Tiempo agotado', intDone: 'Sección interactiva completada', finalScore: (a, b) => `Puntaje: ${a} de ${b}`, intAgain: '↻ Repetir la sección interactiva', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
+  es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', pron: 'Pronombres', interactive: 'SECCIÓN INTERACTIVA', qStep: (i, n) => `Sección interactiva · ${i} de ${n}`, points: 'Puntos', ok: 'Correcto', bad: 'Incorrecto', timeout: 'Tiempo agotado', intDone: 'Sección interactiva completada', finalScore: (a, b) => `Puntaje: ${a} de ${b}`, intAgain: '↻ Repetir la sección interactiva', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
         repeat: '↻ Repetir audio', next: 'Continuar ›', level: 'NIVEL',
         step: (st, i, n) => `Etapa ${st} · Oración ${i} de ${n}`,
-        red: 'PALABRAS ROJAS', verbs: 'Verbos', blue: 'PALABRAS AZULES', nouns: 'Sustantivos', green: 'PALABRAS VERDES', adjs: 'Adjetivos',
+        verbs: 'Verbos', nouns: 'Sustantivos', adjs: 'Adjetivos',
         imgTitle: 'IMAGEN', imgSub: 'Esta oración aún no tiene imagen',
         doneTitle: st => `Etapa ${st} completada`, doneText: 'La siguiente etapa se construye más adelante.', again: '↻ Volver a empezar' },
-  us: { start: '▶ Start lesson', stageWord: 'STAGE', interactive: 'INTERACTIVE SECTION', qStep: (i, n) => `Interactive section · ${i} of ${n}`, points: 'Points', ok: 'Correct', bad: 'Wrong', timeout: 'Time is up', intDone: 'Interactive section complete', finalScore: (a, b) => `Score: ${a} of ${b}`, intAgain: '↻ Repeat the interactive section', back: '⏮ Back', pause: '⏸ Pause', resume: '▶ Resume', fwd: 'Forward ⏭', startNext: '▶ Next sentence', startStage: st => `▶ Start stage ${st}`,
+  us: { start: '▶ Start lesson', stageWord: 'STAGE', pron: 'Pronouns', interactive: 'INTERACTIVE SECTION', qStep: (i, n) => `Interactive section · ${i} of ${n}`, points: 'Points', ok: 'Correct', bad: 'Wrong', timeout: 'Time is up', intDone: 'Interactive section complete', finalScore: (a, b) => `Score: ${a} of ${b}`, intAgain: '↻ Repeat the interactive section', back: '⏮ Back', pause: '⏸ Pause', resume: '▶ Resume', fwd: 'Forward ⏭', startNext: '▶ Next sentence', startStage: st => `▶ Start stage ${st}`,
         repeat: '↻ Repeat audio', next: 'Continue ›', level: 'LEVEL',
         step: (st, i, n) => `Stage ${st} · Sentence ${i} of ${n}`,
-        red: 'RED WORDS', verbs: 'Verbs', blue: 'BLUE WORDS', nouns: 'Nouns', green: 'GREEN WORDS', adjs: 'Adjectives',
+        verbs: 'Verbs', nouns: 'Nouns', adjs: 'Adjectives',
         imgTitle: 'IMAGE', imgSub: 'No image for this sentence yet',
         doneTitle: st => `Stage ${st} complete`, doneText: 'The next stage is coming later.', again: '↻ Start over' },
-  de: { start: '▶ Lektion starten', stageWord: 'STUFE', interactive: 'INTERAKTIVER BEREICH', qStep: (i, n) => `Interaktiver Bereich · ${i} von ${n}`, points: 'Punkte', ok: 'Richtig', bad: 'Falsch', timeout: 'Zeit abgelaufen', intDone: 'Interaktiver Bereich abgeschlossen', finalScore: (a, b) => `Punktestand: ${a} von ${b}`, intAgain: '↻ Interaktiven Bereich wiederholen', back: '⏮ Zurück', pause: '⏸ Pause', resume: '▶ Weiter', fwd: 'Vor ⏭', startNext: '▶ Nächster Satz', startStage: st => `▶ Stufe ${st} starten`,
+  de: { start: '▶ Lektion starten', stageWord: 'STUFE', pron: 'Pronomen', interactive: 'INTERAKTIVER BEREICH', qStep: (i, n) => `Interaktiver Bereich · ${i} von ${n}`, points: 'Punkte', ok: 'Richtig', bad: 'Falsch', timeout: 'Zeit abgelaufen', intDone: 'Interaktiver Bereich abgeschlossen', finalScore: (a, b) => `Punktestand: ${a} von ${b}`, intAgain: '↻ Interaktiven Bereich wiederholen', back: '⏮ Zurück', pause: '⏸ Pause', resume: '▶ Weiter', fwd: 'Vor ⏭', startNext: '▶ Nächster Satz', startStage: st => `▶ Stufe ${st} starten`,
         repeat: '↻ Audio wiederholen', next: 'Weiter ›', level: 'NIVEAU',
         step: (st, i, n) => `Stufe ${st} · Satz ${i} von ${n}`,
-        red: 'ROTE WÖRTER', verbs: 'Verben', blue: 'BLAUE WÖRTER', nouns: 'Nomen', green: 'GRÜNE WÖRTER', adjs: 'Adjektive',
+        verbs: 'Verben', nouns: 'Nomen', adjs: 'Adjektive',
         imgTitle: 'BILD', imgSub: 'Noch kein Bild für diesen Satz',
         doneTitle: st => `Stufe ${st} abgeschlossen`, doneText: 'Die nächste Stufe folgt später.', again: '↻ Von vorn beginnen' },
-  fr: { start: '▶ Commencer la leçon', stageWord: 'ÉTAPE', interactive: 'SECTION INTERACTIVE', qStep: (i, n) => `Section interactive · ${i} sur ${n}`, points: 'Points', ok: 'Correct', bad: 'Incorrect', timeout: 'Temps écoulé', intDone: 'Section interactive terminée', finalScore: (a, b) => `Score : ${a} sur ${b}`, intAgain: '↻ Refaire la section interactive', back: '⏮ Retour', pause: '⏸ Pause', resume: '▶ Reprendre', fwd: 'Avancer ⏭', startNext: '▶ Phrase suivante', startStage: st => `▶ Commencer l’étape ${st}`,
+  fr: { start: '▶ Commencer la leçon', stageWord: 'ÉTAPE', pron: 'Pronoms', interactive: 'SECTION INTERACTIVE', qStep: (i, n) => `Section interactive · ${i} sur ${n}`, points: 'Points', ok: 'Correct', bad: 'Incorrect', timeout: 'Temps écoulé', intDone: 'Section interactive terminée', finalScore: (a, b) => `Score : ${a} sur ${b}`, intAgain: '↻ Refaire la section interactive', back: '⏮ Retour', pause: '⏸ Pause', resume: '▶ Reprendre', fwd: 'Avancer ⏭', startNext: '▶ Phrase suivante', startStage: st => `▶ Commencer l’étape ${st}`,
         repeat: '↻ Répéter l’audio', next: 'Continuer ›', level: 'NIVEAU',
         step: (st, i, n) => `Étape ${st} · Phrase ${i} sur ${n}`,
-        red: 'MOTS ROUGES', verbs: 'Verbes', blue: 'MOTS BLEUS', nouns: 'Noms', green: 'MOTS VERTS', adjs: 'Adjectifs',
+        verbs: 'Verbes', nouns: 'Noms', adjs: 'Adjectifs',
         imgTitle: 'IMAGE', imgSub: 'Pas encore d’image pour cette phrase',
         doneTitle: st => `Étape ${st} terminée`, doneText: 'L’étape suivante arrive plus tard.', again: '↻ Recommencer' }
 };
@@ -150,7 +150,7 @@ function exerciseFor(sn, stageNo) {
 
 /* ---------- Texto con colores: [v|corre] [n|casa] [a|bonita] ---------- */
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-const fmt = s => esc(s).replace(/\[([vna])\|([^\]]+)\]/g, (m, c, w) => `<span class="w-${c}">${w}</span>`);
+const fmt = s => esc(s).replace(/\[([vnap])\|([^\]]+)\]/g, (m, c, w) => `<span class="w-${c}">${w}</span>`);
 function parseLines(txt) {
   return (txt || '').split('\n').map(s => s.trim()).filter(Boolean).map(l => {
     const m = l.match(/^@(\d+(?:\.\d+)?)\s*/);
@@ -171,9 +171,10 @@ function headerHTML(lesson, settings, L, stageNo, info, score) {
 }
 function legendFooterHTML(L) {
   return `<footer class="glass legend">
-      <div><span class="ico r">🏃</span><p class="w-v"><b>${L('red')}</b><br>${L('verbs')}</p></div><hr>
-      <div><span class="ico b">🧊</span><p class="w-n"><b>${L('blue')}</b><br>${L('nouns')}</p></div><hr>
-      <div><span class="ico g">🏷️</span><p class="w-a"><b>${L('green')}</b><br>${L('adjs')}</p></div>
+      <div><span class="ico r">🏃</span><p class="w-v">${L('verbs')}</p></div><hr>
+      <div><span class="ico b">🧊</span><p class="w-n">${L('nouns')}</p></div><hr>
+      <div><span class="ico g">🏷️</span><p class="w-a">${L('adjs')}</p></div><hr>
+      <div><span class="ico p">👤</span><p class="w-p">${L('pron')}</p></div>
     </footer>`;
 }
 function stageHTML(ex, lesson, settings, stageNo, index, total, showStart) {
@@ -195,13 +196,15 @@ function stageHTML(ex, lesson, settings, stageNo, index, total, showStart) {
       <button class="btn ghost" data-act="fwd"><span class="lbl">${L('fwd')}</span><span class="cd" hidden></span></button>
     </div>
     ${t2 ? `<aside class="glass side">
-      <div><span class="ico r">🏃</span><p class="w-v"><b>${L('red')}</b><br>${L('verbs')}</p></div><hr>
-      <div><span class="ico b">🧊</span><p class="w-n"><b>${L('blue')}</b><br>${L('nouns')}</p></div><hr>
-      <div><span class="ico g">🏷️</span><p class="w-a"><b>${L('green')}</b><br>${L('adjs')}</p></div>
+      <div><span class="ico r">🏃</span><p class="w-v">${L('verbs')}</p></div><hr>
+      <div><span class="ico b">🧊</span><p class="w-n">${L('nouns')}</p></div><hr>
+      <div><span class="ico g">🏷️</span><p class="w-a">${L('adjs')}</p></div><hr>
+      <div><span class="ico p">👤</span><p class="w-p">${L('pron')}</p></div>
     </aside>` : `<footer class="glass legend">
-      <div><span class="ico r">🏃</span><p class="w-v"><b>${L('red')}</b><br>${L('verbs')}</p></div><hr>
-      <div><span class="ico b">🧊</span><p class="w-n"><b>${L('blue')}</b><br>${L('nouns')}</p></div><hr>
-      <div><span class="ico g">🏷️</span><p class="w-a"><b>${L('green')}</b><br>${L('adjs')}</p></div>
+      <div><span class="ico r">🏃</span><p class="w-v">${L('verbs')}</p></div><hr>
+      <div><span class="ico b">🧊</span><p class="w-n">${L('nouns')}</p></div><hr>
+      <div><span class="ico g">🏷️</span><p class="w-a">${L('adjs')}</p></div><hr>
+      <div><span class="ico p">👤</span><p class="w-p">${L('pron')}</p></div>
     </footer>`}
     ${showStart ? `<div class="start"><button class="btn big" data-act="start">${L('start')}</button></div>` : ''}
   </div>`;
@@ -222,6 +225,7 @@ function mountPlayer(host, items, { lesson, settings, showStart = true, onFinish
   host.style.setProperty('--cv', settings.colors.v);
   host.style.setProperty('--cn', settings.colors.n);
   host.style.setProperty('--ca', settings.colors.a);
+  host.style.setProperty('--cp', settings.colors.p);
 
   let stageEl = null, rendered = -1, imgUrl = null;
   let token = 0, pending = null, paused = false, phase = 'idle';
@@ -478,7 +482,7 @@ function mountInteractive(host, sentences, { lesson, settings, showStart = false
   function paint(html) {
     if (player) { player.destroy(); player = null; }
     host.classList.add('fit');
-    host.style.setProperty('--cv', settings.colors.v); host.style.setProperty('--cn', settings.colors.n); host.style.setProperty('--ca', settings.colors.a);
+    host.style.setProperty('--cv', settings.colors.v); host.style.setProperty('--cn', settings.colors.n); host.style.setProperty('--ca', settings.colors.a); host.style.setProperty('--cp', settings.colors.p);
     host.innerHTML = html; fitStage(host);
   }
   function present(i) {

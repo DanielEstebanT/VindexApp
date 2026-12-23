@@ -36,13 +36,15 @@ Al final aparece el puntaje. En el panel del profesor, cada oración tiene un bl
 
 ### Escribir las oraciones
 
-En el panel del profesor, selecciona una palabra y pulsa **Verbo**, **Sustantivo** o **Adjetivo** para colorearla. Por dentro se guarda así:
+En el panel del profesor, selecciona una palabra y pulsa **Verbo**, **Sustantivo**, **Adjetivo** o **Pronombre** para colorearla. Por dentro se guarda así:
 
 ```
 Ich [v|laufe] im [n|Park]
 ```
 
-Para fijar el segundo exacto en que aparece una línea, empieza la línea con `@4.5 `. Los colores de verbos, sustantivos y adjetivos se cambian desde el panel y valen para todas las lecciones.
+Las letras son `v` (verbo, rojo), `n` (sustantivo, azul), `a` (adjetivo, verde) y `p` (pronombre, morado), por ejemplo `[p|ich]`.
+
+Para fijar el segundo exacto en que aparece una línea, empieza la línea con `@4.5 `. Los colores de verbos, sustantivos, adjetivos y pronombres se cambian desde el panel y valen para todas las lecciones.
 
 ## Puesta en marcha
 

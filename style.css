@@ -34,12 +34,12 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;background:#c9dcf7;color:
 
 .legend{left:34px;top:906px;width:1852px;height:144px;display:flex;justify-content:space-around;align-items:center}
 .legend>div{display:flex;align-items:center;gap:22px}.legend hr{width:3px;height:80px;border:0;background:#1220d0}
-.legend p{font-size:32px;line-height:1.3;font-weight:700}.legend p b{font-size:30px}.legend p{color:var(--cv)}
-.legend .w-n{color:var(--cn)}.legend .w-a{color:var(--ca)}.legend p.w-v{color:var(--cv)}
+.legend p{font-size:40px;line-height:1.2;font-weight:800}.legend p{color:var(--cv)}
+.legend .w-n{color:var(--cn)}.legend .w-a{color:var(--ca)}.legend p.w-v{color:var(--cv)}.legend .w-p{color:var(--cp)}
 .ico{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:40px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
-.ico.r{background:var(--cv)}.ico.b{background:var(--cn)}.ico.g{background:var(--ca)}
-.w-v{color:var(--cv)}.w-n{color:var(--cn)}.w-a{color:var(--ca)}
-.txt .w-v,.txt .w-n,.txt .w-a{font-weight:800}
+.ico.r{background:var(--cv)}.ico.b{background:var(--cn)}.ico.g{background:var(--ca)}.ico.p{background:var(--cp)}
+.w-v{color:var(--cv)}.w-n{color:var(--cn)}.w-a{color:var(--ca)}.w-p{color:var(--cp)}
+.txt .w-v,.txt .w-n,.txt .w-a,.txt .w-p{font-weight:800}
 
 .start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(190,212,248,.55);backdrop-filter:blur(6px);z-index:5}
 .start[hidden],.controls[hidden]{display:none}
@@ -92,7 +92,7 @@ audio{width:100%;margin-top:6px;height:34px}
 .t2 .side{left:1426px;top:207px;width:457px;height:740px;display:flex;flex-direction:column;justify-content:space-around;padding:26px 30px;border-radius:34px}
 .t2 .side>div{display:flex;align-items:center;gap:22px}
 .t2 .side hr{width:100%;height:2px;border:0;background:#bcd0f0}
-.t2 .side p{font-size:32px;line-height:1.35;font-weight:700;white-space:nowrap}.t2 .side p b{font-size:25px}
+.t2 .side p{font-size:36px;line-height:1.2;font-weight:800;white-space:nowrap}
 .t2 .ico{width:96px;height:96px;font-size:46px;flex:none}
 .stage .controls .btn{font-size:24px;padding:0 24px;height:52px;border-radius:14px;display:inline-flex;align-items:center;gap:12px}
 
