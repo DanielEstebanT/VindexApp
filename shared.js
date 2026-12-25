@@ -18,28 +18,29 @@ const STAGE_NAMES = {
   1: 'Etapa 1 · Plantilla 1 · Subtítulos y audio en ambos idiomas',
   2: 'Etapa 2 · Plantilla 1 · Subtítulos en ambos idiomas, audio del idioma que se aprende',
   3: 'Etapa 3 · Plantilla 2 · Imagen propia, subtítulo y audio del idioma que se aprende',
-  4: 'Sección interactiva · Plantillas 3 y 4 · Pregunta sí/no con 10 segundos para responder'
+  4: 'Sección interactiva · Plantillas 3 y 4 · Pregunta sí/no con 10 segundos para responder',
+  5: 'Ejercicios · 15 micro-ejercicios al azar con el vocabulario y las oraciones de la lección'
 };
 const I18N = {
-  es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', pron: 'Pronombres', interactive: 'SECCIÓN INTERACTIVA', qStep: (i, n) => `Sección interactiva · ${i} de ${n}`, points: 'Puntos', ok: 'Correcto', bad: 'Incorrecto', timeout: 'Tiempo agotado', intDone: 'Sección interactiva completada', finalScore: (a, b) => `Puntaje: ${a} de ${b}`, intAgain: '↻ Repetir la sección interactiva', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
+  es: { start: '▶ Comenzar lección', stageWord: 'ETAPA', lessonBtn: 'Lección', exBtn: 'Ejercicios', menu: '☰ Menú', exStep: (i, n) => `Ejercicios · ${i} de ${n}`, exMatch: 'Conecta cada palabra con su significado', exComplete: 'Completa la oración', exTranslate: 'Traduce la oración', exListen: '¿Qué palabra escuchas?', check: 'Comprobar', exDone: 'Ejercicios completados', exAgain: '↻ Repetir los ejercicios', exNone: 'Esta lección aún no tiene ejercicios.', pron: 'Pronombres', interactive: 'SECCIÓN INTERACTIVA', qStep: (i, n) => `Sección interactiva · ${i} de ${n}`, points: 'Puntos', ok: 'Correcto', bad: 'Incorrecto', timeout: 'Tiempo agotado', intDone: 'Sección interactiva completada', finalScore: (a, b) => `Puntaje: ${a} de ${b}`, intAgain: '↻ Repetir la sección interactiva', back: '⏮ Regresar', pause: '⏸ Pausar', resume: '▶ Continuar', fwd: 'Avanzar ⏭', startNext: '▶ Siguiente oración', startStage: st => `▶ Comenzar etapa ${st}`,
         repeat: '↻ Repetir audio', next: 'Continuar ›', level: 'NIVEL',
         step: (st, i, n) => `Etapa ${st} · Oración ${i} de ${n}`,
         verbs: 'Verbos', nouns: 'Sustantivos', adjs: 'Adjetivos',
         imgTitle: 'IMAGEN', imgSub: 'Esta oración aún no tiene imagen',
         doneTitle: st => `Etapa ${st} completada`, doneText: 'La siguiente etapa se construye más adelante.', again: '↻ Volver a empezar' },
-  us: { start: '▶ Start lesson', stageWord: 'STAGE', pron: 'Pronouns', interactive: 'INTERACTIVE SECTION', qStep: (i, n) => `Interactive section · ${i} of ${n}`, points: 'Points', ok: 'Correct', bad: 'Wrong', timeout: 'Time is up', intDone: 'Interactive section complete', finalScore: (a, b) => `Score: ${a} of ${b}`, intAgain: '↻ Repeat the interactive section', back: '⏮ Back', pause: '⏸ Pause', resume: '▶ Resume', fwd: 'Forward ⏭', startNext: '▶ Next sentence', startStage: st => `▶ Start stage ${st}`,
+  us: { start: '▶ Start lesson', stageWord: 'STAGE', lessonBtn: 'Lesson', exBtn: 'Exercises', menu: '☰ Menu', exStep: (i, n) => `Exercises · ${i} of ${n}`, exMatch: 'Match each word with its meaning', exComplete: 'Complete the sentence', exTranslate: 'Translate the sentence', exListen: 'Which word do you hear?', check: 'Check', exDone: 'Exercises complete', exAgain: '↻ Repeat the exercises', exNone: 'This lesson has no exercises yet.', pron: 'Pronouns', interactive: 'INTERACTIVE SECTION', qStep: (i, n) => `Interactive section · ${i} of ${n}`, points: 'Points', ok: 'Correct', bad: 'Wrong', timeout: 'Time is up', intDone: 'Interactive section complete', finalScore: (a, b) => `Score: ${a} of ${b}`, intAgain: '↻ Repeat the interactive section', back: '⏮ Back', pause: '⏸ Pause', resume: '▶ Resume', fwd: 'Forward ⏭', startNext: '▶ Next sentence', startStage: st => `▶ Start stage ${st}`,
         repeat: '↻ Repeat audio', next: 'Continue ›', level: 'LEVEL',
         step: (st, i, n) => `Stage ${st} · Sentence ${i} of ${n}`,
         verbs: 'Verbs', nouns: 'Nouns', adjs: 'Adjectives',
         imgTitle: 'IMAGE', imgSub: 'No image for this sentence yet',
         doneTitle: st => `Stage ${st} complete`, doneText: 'The next stage is coming later.', again: '↻ Start over' },
-  de: { start: '▶ Lektion starten', stageWord: 'STUFE', pron: 'Pronomen', interactive: 'INTERAKTIVER BEREICH', qStep: (i, n) => `Interaktiver Bereich · ${i} von ${n}`, points: 'Punkte', ok: 'Richtig', bad: 'Falsch', timeout: 'Zeit abgelaufen', intDone: 'Interaktiver Bereich abgeschlossen', finalScore: (a, b) => `Punktestand: ${a} von ${b}`, intAgain: '↻ Interaktiven Bereich wiederholen', back: '⏮ Zurück', pause: '⏸ Pause', resume: '▶ Weiter', fwd: 'Vor ⏭', startNext: '▶ Nächster Satz', startStage: st => `▶ Stufe ${st} starten`,
+  de: { start: '▶ Lektion starten', stageWord: 'STUFE', lessonBtn: 'Lektion', exBtn: 'Übungen', menu: '☰ Menü', exStep: (i, n) => `Übungen · ${i} von ${n}`, exMatch: 'Verbinde jedes Wort mit seiner Bedeutung', exComplete: 'Vervollständige den Satz', exTranslate: 'Übersetze den Satz', exListen: 'Welches Wort hörst du?', check: 'Prüfen', exDone: 'Übungen abgeschlossen', exAgain: '↻ Übungen wiederholen', exNone: 'Diese Lektion hat noch keine Übungen.', pron: 'Pronomen', interactive: 'INTERAKTIVER BEREICH', qStep: (i, n) => `Interaktiver Bereich · ${i} von ${n}`, points: 'Punkte', ok: 'Richtig', bad: 'Falsch', timeout: 'Zeit abgelaufen', intDone: 'Interaktiver Bereich abgeschlossen', finalScore: (a, b) => `Punktestand: ${a} von ${b}`, intAgain: '↻ Interaktiven Bereich wiederholen', back: '⏮ Zurück', pause: '⏸ Pause', resume: '▶ Weiter', fwd: 'Vor ⏭', startNext: '▶ Nächster Satz', startStage: st => `▶ Stufe ${st} starten`,
         repeat: '↻ Audio wiederholen', next: 'Weiter ›', level: 'NIVEAU',
         step: (st, i, n) => `Stufe ${st} · Satz ${i} von ${n}`,
         verbs: 'Verben', nouns: 'Nomen', adjs: 'Adjektive',
         imgTitle: 'BILD', imgSub: 'Noch kein Bild für diesen Satz',
         doneTitle: st => `Stufe ${st} abgeschlossen`, doneText: 'Die nächste Stufe folgt später.', again: '↻ Von vorn beginnen' },
-  fr: { start: '▶ Commencer la leçon', stageWord: 'ÉTAPE', pron: 'Pronoms', interactive: 'SECTION INTERACTIVE', qStep: (i, n) => `Section interactive · ${i} sur ${n}`, points: 'Points', ok: 'Correct', bad: 'Incorrect', timeout: 'Temps écoulé', intDone: 'Section interactive terminée', finalScore: (a, b) => `Score : ${a} sur ${b}`, intAgain: '↻ Refaire la section interactive', back: '⏮ Retour', pause: '⏸ Pause', resume: '▶ Reprendre', fwd: 'Avancer ⏭', startNext: '▶ Phrase suivante', startStage: st => `▶ Commencer l’étape ${st}`,
+  fr: { start: '▶ Commencer la leçon', stageWord: 'ÉTAPE', lessonBtn: 'Leçon', exBtn: 'Exercices', menu: '☰ Menu', exStep: (i, n) => `Exercices · ${i} sur ${n}`, exMatch: 'Relie chaque mot à son sens', exComplete: 'Complète la phrase', exTranslate: 'Traduis la phrase', exListen: 'Quel mot entends-tu ?', check: 'Vérifier', exDone: 'Exercices terminés', exAgain: '↻ Refaire les exercices', exNone: "Cette leçon n'a pas encore d'exercices.", pron: 'Pronoms', interactive: 'SECTION INTERACTIVE', qStep: (i, n) => `Section interactive · ${i} sur ${n}`, points: 'Points', ok: 'Correct', bad: 'Incorrect', timeout: 'Temps écoulé', intDone: 'Section interactive terminée', finalScore: (a, b) => `Score : ${a} sur ${b}`, intAgain: '↻ Refaire la section interactive', back: '⏮ Retour', pause: '⏸ Pause', resume: '▶ Reprendre', fwd: 'Avancer ⏭', startNext: '▶ Phrase suivante', startStage: st => `▶ Commencer l’étape ${st}`,
         repeat: '↻ Répéter l’audio', next: 'Continuer ›', level: 'NIVEAU',
         step: (st, i, n) => `Étape ${st} · Phrase ${i} sur ${n}`,
         verbs: 'Verbes', nouns: 'Noms', adjs: 'Adjectifs',
@@ -135,7 +136,8 @@ const mediaUrl = v => (!v ? null : typeof v === 'string' ? v : URL.createObjectU
 function newSentence() {
   return { id: 's' + Date.now() + Math.floor(Math.random() * 1000), flag1: 'de', flag2: 'es',
     text1: '', text2: '', img: null, img3: null, audio1: null, audio2: null,
-    q1: '', q2: '', qans: '', qa: '', qaudio: null };   // sección interactiva (opcional)
+    q1: '', q2: '', qans: '', qa: '', qaudio: null,
+    vocab: '' };   // vocabulario para los ejercicios: una pareja por línea "palabra = significado"   // sección interactiva (opcional)
 }
 function newLesson(order = 0) {
   return { id: 'l' + Date.now(), order, title: 'Lección nueva', level: 'A1', sentences: [newSentence()] };
@@ -428,7 +430,7 @@ function pickQuestions(sentences, n = QUESTIONS) {
 /* Sonido de reloj (se genera con Web Audio: no necesita archivos) */
 const FX = {
   ctx: null,
-  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  unlock() { if (typeof TTS !== 'undefined') TTS.unlock(); try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
   tick(high) {
     if (!this.ctx) return;
     try {
@@ -474,7 +476,7 @@ function answerHTML(sn, lesson, settings, i, total, score, verdict) {
 }
 
 /* Recorre las oraciones elegidas: repite la etapa 3 → pregunta (10 s) → respuesta → siguiente */
-function mountInteractive(host, sentences, { lesson, settings, showStart = false, announce = true, onRestart } = {}) {
+function mountInteractive(host, sentences, { lesson, settings, showStart = false, announce = true, onRestart, onMenu } = {}) {
   const total = sentences.length;
   let token = 0, timers = [], tickTimer = null, player = null, score = 0;
   const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
@@ -534,11 +536,304 @@ function mountInteractive(host, sentences, { lesson, settings, showStart = false
     const L = (k, ...a) => tr(sentences[0].flag2, k, ...a);
     host.classList.remove('fit'); if (host._ro) host._ro.disconnect();
     host.innerHTML = `<div class="next-stage"><div><h2>${L('intDone')}</h2><p style="font-size:34px;margin:12px 0 18px">${L('finalScore', score, total)}</p>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-end="inter">${L('intAgain')}</button><button class="btn ghost" data-end="lesson">${L('again')}</button></div></div></div>`;
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-end="inter">${L('intAgain')}</button><button class="btn ghost" data-end="lesson">${L('again')}</button>${onMenu ? `<button class="btn ghost" data-end="menu">${L('menu')}</button>` : ''}</div></div></div>`;
     if (host._h) host.removeEventListener('click', host._h);
-    host._h = e => { FX.unlock(); const b = e.target.closest('[data-end]'); if (b && onRestart) onRestart(b.dataset.end); };
+    host._h = e => { FX.unlock(); const b = e.target.closest('[data-end]'); if (!b) return; if (b.dataset.end === 'menu') { if (onMenu) onMenu(); } else if (onRestart) onRestart(b.dataset.end); };
     host.addEventListener('click', host._h);
   }
   present(0);
   return { destroy() { token++; clearAll(); if (player) player.destroy(); stopAllAudio(); if (host._h) host.removeEventListener('click', host._h); if (host._ro) host._ro.disconnect(); } };
+}
+
+
+/* ===================== Ejercicios (micro-ejercicios estilo Duolingo) ===================== */
+let EX_COUNT = 15;           // micro-ejercicios por sesión
+let EX_TIME_SCALE = 1;       // multiplica todos los contadores (1 = normal)
+let EX_OK_MS = 1500;         // cuánto se ve el resultado si acertó
+let EX_BAD_MS = 3200;        // ...si falló o se acabó el tiempo (para alcanzar a leer la respuesta)
+
+const TAG_RE = '\\[([vnap])\\|([^\\]]+)\\]';
+const tagRe = () => new RegExp(TAG_RE, 'g');
+const plainText = t => (t || '').replace(tagRe(), '$2');
+const normTok = t => t.toLowerCase().replace(/[.,;:!?¡¿"'“”«»()]/g, '');
+const tokensOf = t => plainText(t).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+const shuffled = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const cycler = arr => { let q = []; return () => { if (!q.length) q = shuffled(arr); return q.pop(); }; };
+/* Vocabulario: una pareja por línea, "palabra = significado" (también vale -> o :) */
+function parseVocab(text) {
+  return (text || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.+?)\s*(?:=|->|→|:)\s*(.+)$/);
+    return m ? { w: plainText(m[1]).trim(), m: plainText(m[2]).trim() } : null;
+  }).filter(p => p && p.w && p.m);
+}
+
+/* Voz gratuita del propio navegador (Web Speech API): sin claves ni costo, pero las voces dependen del dispositivo */
+const TTS = {
+  voices: [], unlocked: false,
+  prefix: { es: 'es', us: 'en', de: 'de', fr: 'fr' },
+  tag: { es: 'es-ES', us: 'en-US', de: 'de-DE', fr: 'fr-FR' },
+  supported() { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; },
+  load() { try { this.voices = speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; } },
+  ready() {                                            // en Chrome las voces cargan de forma asíncrona
+    return new Promise(res => {
+      if (!this.supported()) return res();
+      this.load(); if (this.voices.length) return res();
+      const done = () => { this.load(); res(); };
+      try { speechSynthesis.addEventListener('voiceschanged', done, { once: true }); } catch (e) {}
+      setTimeout(done, 1500);
+    });
+  },
+  pick(code) {
+    const p = this.prefix[code] || code;
+    const list = this.voices.filter(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(p));
+    const score = v => (/natural|neural/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+    return list.sort((a, b) => score(b) - score(a))[0] || null;
+  },
+  canSpeak(code) { return this.supported() && !!this.pick(code); },
+  unlock() {                                           // iOS exige activar la voz dentro de un toque
+    if (this.unlocked || !this.supported()) return; this.unlocked = true;
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  },
+  speak(text, code) {
+    if (!this.supported()) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text), v = this.pick(code);
+      u.lang = (v && v.lang) || this.tag[code] || 'de-DE';
+      if (v) { try { u.voice = v; } catch (e) {} }
+      u.rate = 0.85; speechSynthesis.speak(u);
+    } catch (e) {}
+  },
+  stop() { try { if (this.supported()) speechSynthesis.cancel(); } catch (e) {} }
+};
+
+/* Material de la lección: vocabulario de todas las oraciones, palabras de color y oraciones utilizables */
+function buildExPool(lesson) {
+  const sents = lesson.sentences || [], seen = new Set(), pairs = [], tagged = [], tseen = new Set();
+  sents.forEach(sn => parseVocab(sn.vocab).forEach(p => { const k = p.w.toLowerCase(); if (!seen.has(k)) { seen.add(k); pairs.push(p); } }));
+  sents.forEach(sn => { for (const m of (sn.text1 || '').matchAll(tagRe())) { const k = m[2].toLowerCase(); if (!tseen.has(k)) { tseen.add(k); tagged.push({ w: m[2], t: m[1] }); } } });
+  const completeSents = sents.filter(sn => new RegExp(TAG_RE).test(sn.text1 || ''));
+  const transSents = sents.filter(sn => { const n = tokensOf(sn.text2).length; return (sn.text1 || '').trim() && n >= 3 && n <= 14; });
+  const meanings = new Set(pairs.map(p => p.m.toLowerCase())).size;
+  return { sents, pairs, tagged, completeSents, transSents, meanings };
+}
+/* Tiempo del contador según la dificultad de cada micro-ejercicio (en segundos) */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function exTime(kind, d) {
+  let s;
+  if (kind === 'match') s = 8 + 5 * d.n + 0.3 * d.chars;                      // más parejas y palabras largas = más tiempo
+  else if (kind === 'complete') s = 8 + 1.2 * d.words + 2 * (d.options - 3);   // según el largo de la oración
+  else if (kind === 'translate') s = 10 + 3 * d.n + d.distractors;             // una palabra más = 3 s más
+  else s = 8 + 0.5 * Math.max(0, d.len - 5) + d.options;                       // escuchar: palabras largas = más tiempo
+  return Math.max(5, Math.round(clamp(s, 10, 90) * EX_TIME_SCALE));
+}
+/* Arma los 15 micro-ejercicios: repartidos parejo entre los tipos disponibles y en orden aleatorio */
+function planExercises(lesson, n = EX_COUNT) {
+  const P = buildExPool(lesson), first = P.sents[0] || {}, lang1 = first.flag1 || 'de';
+  const avail = [];
+  if (P.pairs.length >= 3 && P.meanings >= 3) avail.push('match');
+  if (P.completeSents.length && P.tagged.length >= 3) avail.push('complete');
+  if (P.transSents.length) avail.push('translate');
+  if (P.pairs.length >= 3 && TTS.canSpeak(lang1)) avail.push('listen');
+  if (!avail.length) return { specs: [], avail };
+  const base = Math.floor(n / avail.length), counts = {};
+  avail.forEach(k => { counts[k] = base; });
+  shuffled(avail).slice(0, n - base * avail.length).forEach(k => { counts[k]++; });
+  const kinds = shuffled(avail.flatMap(k => Array(counts[k]).fill(k)));
+  const nextComplete = cycler(P.completeSents), nextTrans = cycler(P.transSents), nextWord = cycler(P.pairs);
+  const make = {
+    match() {
+      const pick = [], used = new Set();
+      for (const p of shuffled(P.pairs)) { const k = p.m.toLowerCase(); if (used.has(k)) continue; used.add(k); pick.push(p); if (pick.length === 4) break; }
+      const pairs = pick.map((p, i) => ({ ...p, id: i }));
+      return { kind: 'match', pairs, right: shuffled(pairs.map(p => p.id)), time: exTime('match', { n: pairs.length, chars: pairs.reduce((a, p) => a + p.w.length, 0) }) };
+    },
+    complete() {
+      const sn = nextComplete(), ms = [...sn.text1.matchAll(tagRe())], m = ms[Math.floor(Math.random() * ms.length)];
+      const answer = m[2], type = m[1];
+      const marked = sn.text1.slice(0, m.index) + '\u0001' + sn.text1.slice(m.index + m[0].length);
+      const html = fmt(marked).replace('\u0001', '<span class="blank"></span>').replace(/\n/g, '<br>');
+      const others = P.tagged.filter(t => t.w.toLowerCase() !== answer.toLowerCase());
+      const distr = [...shuffled(others.filter(t => t.t === type)), ...shuffled(others.filter(t => t.t !== type))].slice(0, 3).map(t => t.w);
+      const options = shuffled([answer, ...distr]);
+      return { kind: 'complete', sn, html, answer, options, time: exTime('complete', { words: tokensOf(sn.text1).length, options: options.length }) };
+    },
+    translate() {
+      const sn = nextTrans(), target = tokensOf(sn.text2), tset = new Set(target.map(normTok)), pool = [];
+      P.sents.forEach(s2 => { if (s2 !== sn) tokensOf(s2.text2).forEach(t => { if (!tset.has(normTok(t))) pool.push(t); }); });
+      const uniq = [...new Map(pool.map(t => [normTok(t), t])).values()];
+      const distr = shuffled(uniq).slice(0, Math.min(uniq.length, target.length >= 6 ? 3 : 2));
+      const bank = shuffled([...target.map(t => ({ t })), ...distr.map(t => ({ t }))]).map((b, i) => ({ ...b, id: i }));
+      return { kind: 'translate', sn, target, bank, time: exTime('translate', { n: target.length, distractors: distr.length }) };
+    },
+    listen() {
+      const p = nextWord(), others = P.pairs.filter(q => q.w.toLowerCase() !== p.w.toLowerCase());
+      const near = shuffled(others).sort((a, b) => Math.abs(a.w.length - p.w.length) - Math.abs(b.w.length - p.w.length)).slice(0, 6);
+      const options = shuffled([p, ...shuffled(near).slice(0, 3)]).map(q => q.w);
+      return { kind: 'listen', word: p.w, meaning: p.m, options, time: exTime('listen', { len: p.w.length, options: options.length }) };
+    }
+  };
+  return { specs: kinds.map(k => make[k]()), avail };
+}
+
+function exerciseHTML(spec, lesson, settings, i, total, score, lang1, lang2) {
+  const L = (k, ...a) => tr(lang2, k, ...a);
+  const prompt = { match: 'exMatch', complete: 'exComplete', translate: 'exTranslate', listen: 'exListen' }[spec.kind];
+  let body = '';
+  if (spec.kind === 'match') {
+    body = `<div class="ex-match">${spec.pairs.map((p, r) => `<button class="glass optbtn" data-side="l" data-id="${p.id}">${esc(p.w)}</button>` +
+      `<button class="glass optbtn" data-side="r" data-id="${spec.right[r]}">${esc(spec.pairs[spec.right[r]].m)}</button>`).join('')}</div>`;
+  } else if (spec.kind === 'complete') {
+    body = `<div class="glass ex-panel"><div class="ribbon f-${lang1}"></div><div class="ex-text">${spec.html}</div></div>
+      <div class="glass ex-panel"><div class="ribbon f-${lang2}"></div><div class="ex-text sub">${fmt(spec.sn.text2).replace(/\n/g, ' ')}</div></div>
+      <div class="ex-opts" style="--n:${spec.options.length}">${spec.options.map((o, k) => `<button class="glass optbtn" data-opt="${k}">${esc(o)}</button>`).join('')}</div>`;
+  } else if (spec.kind === 'translate') {
+    body = `<div class="glass ex-panel"><div class="ribbon f-${lang1}"></div><div class="ex-text">${fmt(spec.sn.text1).replace(/\n/g, ' ')}</div><button class="soundbtn" data-act="say" data-keep="1">🔊</button></div>
+      <div class="glass ex-panel ex-answer"><div class="ribbon f-${lang2}"></div><div class="ex-chips" id="exAns"></div></div>
+      <div class="ex-chips ex-bank" id="exBank">${spec.bank.map(b => `<button class="tok" data-bank="${b.id}">${esc(b.t)}</button>`).join('')}</div>
+      <div class="ex-check"><button class="btn" data-act="check" disabled>${L('check')}</button></div>`;
+  } else {
+    body = `<div class="ex-listen"><button class="glass soundbig" data-act="say" data-keep="1">🔊</button></div>
+      <div class="ex-opts" style="--n:${spec.options.length}">${spec.options.map((o, k) => `<button class="glass optbtn" data-opt="${k}">${esc(o)}</button>`).join('')}</div>`;
+  }
+  return `<div class="stage t5">
+    ${headerHTML(lesson, settings, L, 0, L('exStep', i + 1, total), score)}
+    <div class="ex-main">
+      <div class="ex-top"><div class="glass ex-prompt">${L(prompt)}</div><div class="glass ex-time"><b>${spec.time}</b></div></div>
+      <div class="ex-bar"><i></i></div>
+      ${body}
+    </div>
+    <div class="ex-fb" hidden></div>
+    ${legendFooterHTML(L)}
+  </div>`;
+}
+
+/* Corre los micro-ejercicios uno tras otro, cada uno con su contador */
+function mountExercises(host, lesson, settings, { onMenu } = {}) {
+  const first = (lesson.sentences || [])[0] || {}, lang1 = first.flag1 || 'de', lang2 = first.flag2 || 'es';
+  const L = (k, ...a) => tr(lang2, k, ...a);
+  let token = 0, timer = null, later = null, specs = [], score = 0;
+  const clearAll = () => { clearInterval(timer); clearTimeout(later); };
+  const setHandler = fn => { if (host._h) host.removeEventListener('click', host._h); host._h = fn; host.addEventListener('click', fn); };
+  const card = inner => { host.classList.remove('fit'); if (host._ro) host._ro.disconnect(); host.innerHTML = `<div class="next-stage"><div>${inner}</div></div>`; };
+  const menuBtn = onMenu ? `<button class="btn ghost" data-end="menu">${L('menu')}</button>` : '';
+  const endHandler = e => { FX.unlock(); const b = e.target.closest('[data-end]'); if (!b) return; if (b.dataset.end === 'menu') { if (onMenu) onMenu(); } else start(); };
+
+  function answerHTML(spec) {
+    if (spec.kind === 'match') return spec.pairs.map(p => `${esc(p.w)} = ${esc(p.m)}`).join(' · ');
+    if (spec.kind === 'complete') return fmt(spec.sn.text1).replace(/\n/g, ' ');
+    if (spec.kind === 'translate') return esc(spec.target.join(' '));
+    return esc(spec.word) + ' — ' + esc(spec.meaning);
+  }
+  function run(i) {
+    const tok = ++token; clearAll(); TTS.stop(); stopAllAudio();
+    if (i >= specs.length) return results();
+    const spec = specs[i];
+    host.classList.add('fit');
+    host.style.setProperty('--cv', settings.colors.v); host.style.setProperty('--cn', settings.colors.n); host.style.setProperty('--ca', settings.colors.a); host.style.setProperty('--cp', settings.colors.p);
+    host.innerHTML = exerciseHTML(spec, lesson, settings, i, specs.length, i > 0 ? score : null, lang1, lang2); fitStage(host);
+    const bar = host.querySelector('.ex-bar'), fill = bar.querySelector('i'), num = host.querySelector('.ex-time b'), main = host.querySelector('.ex-main');
+    const total = spec.time * 1000, t0 = Date.now(); let done = false;
+
+    const finish = verdict => {                         // 'ok' | 'bad' | 'timeout'
+      if (done) return; done = true; clearAll(); TTS.stop(); stopAllAudio();
+      const ok = verdict === 'ok'; if (ok) score++;
+      main.classList.add('done');
+      host.querySelectorAll('button').forEach(b => { if (!b.dataset.keep) b.disabled = true; });
+      const fb = host.querySelector('.ex-fb'); fb.hidden = false; fb.className = 'ex-fb ' + verdict;
+      const head = ok ? '✓ ' + L('ok') : verdict === 'bad' ? '✗ ' + L('bad') : '⏱ ' + L('timeout');
+      fb.innerHTML = `<b>${head}</b>${ok ? '' : `<span>${answerHTML(spec)}</span>`}`;
+      if (spec.kind === 'complete' || spec.kind === 'listen') {
+        const right = spec.kind === 'complete' ? spec.answer : spec.word;
+        host.querySelectorAll('[data-opt]').forEach(b => { if (spec.options[+b.dataset.opt].toLowerCase() === right.toLowerCase()) b.classList.add('right'); });
+        const bl = host.querySelector('.blank'); if (bl) { bl.textContent = spec.answer; bl.classList.add('filled'); }
+      }
+      later = setTimeout(() => { if (tok === token) run(i + 1); }, ok ? EX_OK_MS : EX_BAD_MS);
+    };
+    timer = setInterval(() => {
+      const left = Math.max(0, total - (Date.now() - t0));
+      fill.style.width = (100 * left / total) + '%'; num.textContent = Math.ceil(left / 1000);
+      bar.classList.toggle('low', left <= 5000);
+      if (left <= 0) finish('timeout');
+    }, 100);
+
+    const say = () => {
+      stopAllAudio(); TTS.stop();
+      if (spec.kind === 'translate' && spec.sn.audio1) { AUDIO.src = typeof spec.sn.audio1 === 'string' ? spec.sn.audio1 : mediaUrl(spec.sn.audio1); AUDIO.play().catch(() => {}); }
+      else TTS.speak(spec.kind === 'listen' ? spec.word : plainText(spec.sn.text1), lang1);
+    };
+    if (spec.kind === 'listen') later = setTimeout(say, 400);
+
+    let selL = null, selR = null, matched = 0; const placed = [];
+    setHandler(e => {
+      FX.unlock(); if (done) return;
+      if (e.target.closest('[data-act="say"]')) return say();
+      if (spec.kind === 'match') {
+        const b = e.target.closest('.optbtn'); if (!b || b.disabled) return;
+        if (b.dataset.side === 'l') { if (selL) selL.classList.remove('sel'); selL = b; } else { if (selR) selR.classList.remove('sel'); selR = b; }
+        b.classList.add('sel');
+        if (selL && selR) {
+          const a = selL, c = selR, okp = a.dataset.id === c.dataset.id; selL = selR = null;
+          [a, c].forEach(x => x.classList.remove('sel'));
+          if (okp) { [a, c].forEach(x => { x.classList.add('right'); x.disabled = true; }); if (++matched === spec.pairs.length) finish('ok'); }
+          else { [a, c].forEach(x => x.classList.add('wrong')); setTimeout(() => [a, c].forEach(x => x.classList.remove('wrong')), 500); }
+        }
+      } else if (spec.kind === 'complete' || spec.kind === 'listen') {
+        const b = e.target.closest('[data-opt]'); if (!b) return;
+        const chosen = spec.options[+b.dataset.opt], right = spec.kind === 'complete' ? spec.answer : spec.word, ok = chosen.toLowerCase() === right.toLowerCase();
+        b.classList.add(ok ? 'right' : 'wrong'); finish(ok ? 'ok' : 'bad');
+      } else {
+        const chip = e.target.closest('.tok');
+        if (chip) {
+          const id = +chip.dataset.bank, inAns = chip.parentElement.id === 'exAns';
+          if (inAns) { host.querySelector('#exBank').appendChild(chip); placed.splice(placed.indexOf(id), 1); }
+          else { host.querySelector('#exAns').appendChild(chip); placed.push(id); }
+          host.querySelector('[data-act="check"]').disabled = !placed.length; return;
+        }
+        if (e.target.closest('[data-act="check"]')) {
+          const seq = placed.map(id => normTok(spec.bank[id].t)).join(' ');
+          const ok = seq === spec.target.map(normTok).join(' ');
+          host.querySelector('.ex-answer').classList.add(ok ? 'ok' : 'bad'); finish(ok ? 'ok' : 'bad');
+        }
+      }
+    });
+  }
+  function results() {
+    clearAll(); TTS.stop();
+    card(`<h2>${L('exDone')}</h2><p style="font-size:34px;margin:12px 0 18px">${L('finalScore', score, specs.length)}</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-end="again">${L('exAgain')}</button>${menuBtn}</div>`);
+    setHandler(endHandler);
+  }
+  async function start() {
+    const tok = ++token; clearAll(); TTS.unlock(); FX.unlock();
+    await TTS.ready(); if (tok !== token) return;
+    specs = planExercises(lesson).specs; score = 0;
+    if (!specs.length) { card(`<h2>${L('exNone')}</h2><div style="margin-top:18px">${menuBtn}</div>`); setHandler(endHandler); return; }
+    run(0);
+  }
+  start();
+  return { destroy() { token++; clearAll(); TTS.stop(); stopAllAudio(); if (host._h) host.removeEventListener('click', host._h); if (host._ro) host._ro.disconnect(); } };
+}
+
+/* Menú de la lección: entrar a la lección o a sus ejercicios */
+function mountMenu(host, lesson, settings, { onLesson, onExercises } = {}) {
+  const first = (lesson.sentences || [])[0] || {};
+  const L = (k, ...a) => tr(first.flag2 || 'es', k, ...a);
+  host.classList.add('fit');
+  host.style.setProperty('--cv', settings.colors.v); host.style.setProperty('--cn', settings.colors.n); host.style.setProperty('--ca', settings.colors.a); host.style.setProperty('--cp', settings.colors.p);
+  host.innerHTML = `<div class="stage t5 menu">
+    ${headerHTML(lesson, settings, L, 0, esc(lesson.title), null)}
+    <button class="glass menubtn m1" data-go="lesson"><span class="mi">📖</span>${L('lessonBtn')}</button>
+    <button class="glass menubtn m2" data-go="exercises"><span class="mi">🧩</span>${L('exBtn')}</button>
+    ${legendFooterHTML(L)}
+  </div>`;
+  fitStage(host);
+  if (host._h) host.removeEventListener('click', host._h);
+  host._h = e => {
+    FX.unlock(); TTS.unlock();
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    if (b.dataset.go === 'lesson') { if (onLesson) onLesson(); } else if (onExercises) onExercises();
+  };
+  host.addEventListener('click', host._h);
+  return { destroy() { if (host._h) host.removeEventListener('click', host._h); if (host._ro) host._ro.disconnect(); } };
 }

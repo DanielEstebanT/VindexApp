@@ -153,3 +153,60 @@ audio{width:100%;margin-top:6px;height:34px}
 @media (prefers-reduced-motion:reduce){.count.pulse b{animation:none}}
 .count.listening b{opacity:.35}
 .count.listening::after{content:'🔊';position:absolute;right:14px;bottom:8px;font-size:34px}
+
+/* ===== Menú de la lección ===== */
+.menu .menubtn{position:absolute;top:290px;width:720px;height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0;cursor:pointer;border-radius:46px;font:800 86px 'Segoe UI',sans-serif;color:#000;transition:transform .15s,box-shadow .2s}
+.menu .menubtn .mi{font-size:180px;line-height:1}
+.menu .m1{left:150px}.menu .m2{left:1050px}
+.menu .menubtn:hover{transform:scale(1.03);box-shadow:0 0 44px rgba(60,120,255,.85)}
+.menu .menubtn:focus-visible{outline:6px solid #ffb703;outline-offset:6px}
+
+/* ===== Ejercicios (micro-ejercicios) ===== */
+.ex-main{position:absolute;left:34px;top:184px;width:1852px;height:700px;display:flex;flex-direction:column;gap:12px}
+.ex-main .glass{position:relative}
+.ex-top{display:flex;gap:16px;align-items:stretch}
+.ex-prompt{flex:1;display:flex;align-items:center;padding:12px 34px;min-height:88px;border-radius:26px;font:800 44px/1.1 'Segoe UI',sans-serif;color:#1220d0}
+.ex-time{width:170px;display:grid;place-items:center;border-radius:26px}
+.ex-time b{font:800 58px/1 Georgia,'Times New Roman',serif;color:#1220d0}
+.ex-bar{height:14px;border-radius:99px;background:#c8d8f6;overflow:hidden;flex:none}
+.ex-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2f6bff,#1530d8)}
+.ex-bar.low i{background:#c62828}
+.optbtn{padding:8px 20px;min-height:100px;font:700 46px/1.1 'Segoe UI',sans-serif;color:#000;cursor:pointer;border-radius:26px;transition:transform .12s,box-shadow .2s,background .2s}
+.optbtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 28px rgba(60,120,255,.7)}
+.optbtn:disabled{cursor:default}
+.optbtn.sel{background:linear-gradient(160deg,#dbe7ff,#a9c4ff);box-shadow:0 0 28px #4f7dff}
+.optbtn.right{background:linear-gradient(160deg,#d3f8de,#8fe3a8);box-shadow:0 0 30px #2fbf5f}
+.optbtn.wrong{background:linear-gradient(160deg,#ffdcdc,#ff9b9b);box-shadow:0 0 30px #e04040}
+.ex-match{display:grid;grid-template-columns:1fr 1fr;gap:16px 70px;margin-top:6px}
+.ex-opts{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:18px}
+.ex-panel{display:flex;align-items:center;gap:20px;padding:14px 36px 14px 190px;min-height:124px;border-radius:28px;font:700 52px/1.25 'Segoe UI',sans-serif;color:#000}
+.ex-text{flex:1}
+.ex-text.sub{font-size:42px;font-weight:600}
+.blank{display:inline-block;min-width:170px;height:1.05em;margin:0 8px;border-bottom:7px solid #1220d0;vertical-align:-4px}
+.blank.filled{height:auto;border-color:#15803d;color:#15803d;font-weight:800}
+.soundbtn{flex:none;width:84px;height:84px;border:0;border-radius:50%;background:#1530d8;color:#fff;font-size:42px;cursor:pointer}
+.ex-listen{display:grid;place-items:center;padding:8px 0}
+.soundbig{width:200px;height:200px;border-radius:50%;font-size:104px;cursor:pointer;color:#1530d8;padding:0}
+.ex-answer{min-height:146px}
+.ex-answer.ok{box-shadow:0 0 34px #2fbf5f}.ex-answer.bad{box-shadow:0 0 34px #e04040}
+.ex-chips{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;flex:1;min-height:76px}
+.ex-bank{justify-content:center;flex:none;padding:4px 0}
+.tok{padding:8px 24px;min-height:68px;border:2px solid #b9c8ea;border-radius:20px;background:#fff;box-shadow:0 3px 0 #b9c8ea;font:700 44px 'Segoe UI',sans-serif;color:#000;cursor:pointer}
+.tok:hover:not(:disabled){background:#eef3ff}
+.ex-check{display:flex;justify-content:center}
+.ex-check .btn{min-width:300px}
+.ex-main.done .ex-bank,.ex-main.done .ex-check{display:none}
+.ex-fb{position:absolute;left:34px;top:786px;width:1852px;min-height:104px;z-index:4;display:flex;align-items:center;gap:32px;padding:12px 44px;border-radius:30px;font:800 52px 'Segoe UI',sans-serif}
+.ex-fb[hidden]{display:none}
+.ex-fb span{font:700 42px 'Segoe UI',sans-serif;color:#000}
+.ex-fb.ok{background:#d3f8de;color:#15803d}.ex-fb.bad{background:#ffdcdc;color:#c62828}.ex-fb.timeout{background:#ffeccc;color:#b45309}
+
+/* cinta de bandera más pequeña dentro de los paneles bajos de los ejercicios */
+.ex-panel{overflow:hidden;padding-left:150px}
+.ex-panel .ribbon{width:108px;height:108px}
+
+/* un poco más de aire en los ejercicios */
+.ex-main{gap:16px}
+.optbtn{min-height:118px}
+.ex-match{gap:18px 70px}
+.ex-panel{min-height:140px}

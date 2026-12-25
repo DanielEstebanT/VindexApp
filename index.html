@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><span id="lessonTitle"></span><a href="admin.html">Profesor</a></div>
+  <div class="bar"><span id="lessonTitle"></span><span><a href="#" id="menuLink" hidden></a> &nbsp; <a href="admin.html">Profesor</a></span></div>
   <div id="host"></div>
 </div>
 <script src="config.js"></script>
@@ -34,28 +34,44 @@
   // etapa 1 con todas las oraciones, luego etapa 2, luego etapa 3…: todo seguido, sin botones intermedios
   const items = [];
   for (let st = 1; st <= BUILT_STAGES; st++) sentences.forEach((sn, k) => items.push({ ex: exerciseFor(sn, st), stage: st, k, total: sentences.length }));
-  let player = null, inter = null;
+  let player = null, inter = null, exs = null, menu = null;
+  const menuLink = document.getElementById('menuLink');
+  menuLink.textContent = tr(nat, 'menu');
+  menuLink.onclick = e => { e.preventDefault(); showMenu(); };
+  function stopAll() {
+    [player, inter, exs, menu].forEach(m => m && m.destroy());
+    player = inter = exs = menu = null; stopAllAudio(); TTS.stop();
+  }
 
+  /* Menú: entrar a la lección o a sus ejercicios */
+  function showMenu() {
+    stopAll(); menuLink.hidden = true;
+    menu = mountMenu(host, lesson, settings, { onLesson: () => start(true), onExercises: startExercises });
+  }
+  function startExercises() {
+    stopAll(); menuLink.hidden = false;
+    exs = mountExercises(host, lesson, settings, { onMenu: showMenu });
+  }
   function start(auto) {
-    if (inter) { inter.destroy(); inter = null; }
-    if (player) player.destroy();
-    if (!items.length) { host.innerHTML = '<div class="msg"><div>Esta lección aún no tiene oraciones.</div></div>'; return; }
+    stopAll(); menuLink.hidden = false;
+    if (!items.length) { host.classList.remove('fit'); host.innerHTML = '<div class="msg"><div>Esta lección aún no tiene oraciones.</div></div>'; return; }
     // al terminar las etapas 1 a 3 sigue la sección interactiva (si la lección tiene preguntas)
     player = mountPlayer(host, items, { lesson, settings, showStart: !auto, onFinish: () => (sentences.some(hasQuestion) ? startInteractive(true) : showEnd()) });
   }
   function startInteractive(announce) {
     if (inter) inter.destroy();
     if (player) { player.destroy(); player = null; }
-    inter = mountInteractive(host, pickQuestions(sentences), { lesson, settings, announce,
+    inter = mountInteractive(host, pickQuestions(sentences), { lesson, settings, announce, onMenu: showMenu,
       onRestart: what => (what === 'lesson' ? start(true) : startInteractive(true)) });
   }
   function showEnd() {
-    if (player) player.destroy(); host.classList.remove('fit');
+    if (player) { player.destroy(); player = null; } host.classList.remove('fit');
     host.innerHTML = `<div class="next-stage"><div><h2>${tr(nat, 'doneTitle', BUILT_STAGES)}</h2><p style="margin:10px 0 18px">${tr(nat, 'doneText')}</p>
-      <button class="btn" id="again">${tr(nat, 'again')}</button></div></div>`;
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">${tr(nat, 'again')}</button><button class="btn ghost" id="toMenu">${tr(nat, 'menu')}</button></div></div></div>`;
     document.getElementById('again').onclick = () => start(true);   // vuelve a empezar de una vez
+    document.getElementById('toMenu').onclick = showMenu;
   }
-  start(false);
+  showMenu();
 })();
 </script>
 </body>

@@ -34,6 +34,19 @@ Es una por lección y es opcional. Al terminar las etapas 1 a 3, la plataforma e
 
 Al final aparece el puntaje. En el panel del profesor, cada oración tiene un bloque **Sección interactiva** con la pregunta en ambos idiomas, un audio opcional de la pregunta en el idioma que se aprende, la respuesta correcta (Sí o No) y un texto de respuesta opcional. Las oraciones sin pregunta no entran en la sección, y una lección sin preguntas termina en la etapa 3. No hace falta cambiar nada en Supabase.
 
+### Ejercicios (micro-ejercicios)
+
+Al abrir la lección, el alumno elige entre **Lección** y **Ejercicios**. Los ejercicios son 15 micro-ejercicios al azar, repartidos parejo entre cuatro tipos y en orden aleatorio, cada uno con su contador:
+
+- **Conectar palabras:** une cada palabra del idioma que se aprende con su significado.
+- **Completar la oración:** se oculta una palabra de color de la oración y se elige la correcta.
+- **Traducir:** del idioma que se aprende al nativo, tocando las palabras en orden (sin escribir).
+- **Escuchar la palabra:** suena una palabra y se elige entre varias opciones.
+
+El contador de cada micro-ejercicio depende de su dificultad: más parejas, más palabras o palabras más largas dan más tiempo. Se ajusta con `EX_TIME_SCALE` en `shared.js`.
+
+Se arman con el **vocabulario** que se escribe en cada oración (una pareja por línea, `palabra = significado`) y con los textos de las oraciones. Para escuchar la palabra se usa la voz del propio navegador (Web Speech API), que es gratis y no necesita claves; las voces dependen del dispositivo, y si no hay una voz en el idioma que se aprende ese tipo de ejercicio se omite.
+
 ### Escribir las oraciones
 
 En el panel del profesor, selecciona una palabra y pulsa **Verbo**, **Sustantivo**, **Adjetivo** o **Pronombre** para colorearla. Por dentro se guarda así:
@@ -99,4 +112,4 @@ En el panel del profesor, la sección **Respaldo** permite:
 
 ## Ajustes rápidos
 
-En `shared.js`: `WAIT_MS` (espera entre oraciones, en milisegundos), `ANNOUNCE_MS` (anuncio de etapa), `LEAVE_MS` (transición entre oraciones) y, para la sección interactiva, `QUESTIONS`, `ANSWER_SECONDS`, `FEEDBACK_MS`, `ANSWER_MS` y `HOLD_MS`.
+En `shared.js`: `WAIT_MS` (espera entre oraciones, en milisegundos), `ANNOUNCE_MS` (anuncio de etapa), `LEAVE_MS` (transición entre oraciones) y, para la sección interactiva, `QUESTIONS`, `ANSWER_SECONDS`, `FEEDBACK_MS`, `ANSWER_MS` y `HOLD_MS`; para los ejercicios, `EX_COUNT`, `EX_TIME_SCALE`, `EX_OK_MS` y `EX_BAD_MS`.
