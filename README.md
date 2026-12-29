@@ -45,7 +45,7 @@ Al abrir la lección, el alumno elige entre **Lección** y **Ejercicios**. Los e
 
 El contador de cada micro-ejercicio depende de su dificultad: más parejas, más palabras o palabras más largas dan más tiempo. Se ajusta con `EX_TIME_SCALE` en `shared.js`.
 
-Se arman con el **vocabulario** que se escribe en cada oración (una pareja por línea, `palabra = significado`) y con los textos de las oraciones. Para escuchar la palabra se usa la voz del propio navegador (Web Speech API), que es gratis y no necesita claves; las voces dependen del dispositivo, y si no hay una voz en el idioma que se aprende ese tipo de ejercicio se omite.
+El vocabulario se toma **solo de las palabras de color**: se une cada palabra coloreada del texto que se aprende con la del texto nativo, por tipo y orden (verbo con verbo, sustantivo con sustantivo...), siempre que haya la misma cantidad de cada tipo. En el panel se ve la lista de parejas automáticas y se puede desactivar por oración. Además se puede escribir vocabulario extra (una pareja por línea, `palabra = significado`), que tiene prioridad. Si la lección tiene pocas palabras, se completa con un banco de palabras comunes del nivel A1 (alemán → español, definido en `COMMON_WORDS` de `shared.js`). Para escuchar la palabra se usa la voz del propio navegador (Web Speech API), que es gratis y no necesita claves; las voces dependen del dispositivo, y si no hay una voz en el idioma que se aprende ese tipo de ejercicio se omite.
 
 ### Escribir las oraciones
 

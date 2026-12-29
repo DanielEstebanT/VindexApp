@@ -80,9 +80,12 @@
     <label>Audio en el idioma nativo <small>(solo etapa 1)</small></label>
     <input type="file" id="audio2" accept="audio/*"><audio id="a2" controls hidden></audio>
 
-    <label>Vocabulario de esta oración <small>(opcional · para los ejercicios · una palabra por línea: palabra = significado)</small></label>
+    <label>Vocabulario extra de esta oración <small>(opcional · una pareja por línea: palabra = significado)</small></label>
     <textarea id="vocab" style="min-height:90px" placeholder="laufen = correr&#10;der Park = el parque"></textarea>
+    <div class="hint" id="autoList"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="noauto"> No usar el vocabulario automático en esta oración</label>
     <p class="hint" id="vocabCount"></p>
+    <div class="hint" id="exStatus"></div>
 
     <label>Imagen para las etapas 1 y 2 <small>(plantilla 1 · recuadro de 858 × 604 px, proporción 1.42:1)</small></label>
     <input type="file" id="img" accept="image/*"><div class="file" id="imgName"></div>
@@ -165,14 +168,25 @@ function renderList() {
 function renderBars() {
   $('exbar').innerHTML = cur.sentences.map((e, i) => `<button class="chip ${i === ei ? 'on' : ''}" data-i="${i}">Oración ${i + 1}</button>`).join('');
   $('stagebar').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="chip ${n === ps ? 'on' : ''}" data-s="${n}">${n === 4 ? 'Interactiva' : n === 5 ? 'Ejercicios' : 'Etapa ' + n}</button>`).join('');
-  { const P = buildExPool(cur); $('vocabCount').textContent = 'Vocabulario en la lección: ' + P.pairs.length + ' palabra(s) · ' + P.tagged.length + ' palabra(s) de color en los textos. Los ejercicios se arman con esto.'; }
+  updateVocabHint();
   $('qCount').textContent = 'Oraciones con pregunta en esta lección: ' + cur.sentences.filter(hasQuestion).length + ' de ' + cur.sentences.length + '.';
   $('stageHint').textContent = STAGE_NAMES[ps];
+}
+function updateVocabHint() {
+  const P = buildExPool(cur), r = autoVocabReport(sn());
+  $('autoList').innerHTML = sn().noAuto ? 'Vocabulario automático desactivado en esta oración.'
+    : '<b>Automático desde los colores:</b> ' + (r.pairs.length ? r.pairs.map(p => `${esc(p.w)} = ${esc(p.m)}`).join(' · ') : 'ninguna pareja todavía')
+      + (r.skipped.length ? `<br><span style="color:#b45309">No se alinearon: ${r.skipped.join('; ')}. Revisa los colores en ambos textos.</span>` : '');
+  $('vocabCount').textContent = 'Vocabulario en la lección: ' + (P.manual + P.auto) + ' palabra(s) (' + P.manual + ' escritas + ' + P.auto + ' automáticas)'
+    + (P.fill.length ? ' · se completan con ' + P.fill.length + ' palabra(s) comunes del nivel A1' : '') + ' · ' + P.tagged.length + ' palabra(s) de color en los textos.';
+  $('exStatus').innerHTML = '<b>Tipos de ejercicio disponibles:</b><br>' + exerciseStatus(cur).map(x =>
+    x.ok ? `✅ ${x.name}` : `<span style="color:#b45309">⚠️ ${x.name}: ${x.why}</span>`).join('<br>');
 }
 function fillForm() { $('title').value = cur.title; $('level').value = cur.level || ''; fillSentence(); }
 function fillSentence() {
   const e = sn();
   FIELDS.forEach(k => $(k).value = e[k] || '');
+  $('noauto').checked = !!e.noAuto;
   $('imgName').textContent = e.img ? 'Imagen cargada ✓' : 'Sin imagen';
   $('img3Name').textContent = e.img3 ? 'Imagen cargada ✓' : 'Sin imagen';
   [1, 2].forEach(n => { const a = $('a' + n), b = e['audio' + n]; a.hidden = !b; if (b) a.src = mediaUrl(b); });
@@ -183,6 +197,7 @@ function fillSentence() {
 function readForm() {
   cur.title = $('title').value; cur.level = $('level').value;
   FIELDS.forEach(k => sn()[k] = $(k).value);
+  sn().noAuto = $('noauto').checked;
 }
 function preview() {
   readForm();
@@ -355,6 +370,9 @@ $('importZip').onchange = async e => {
   } catch (err) { fail(err); }
 };
 
+['vocab', 'text1', 'text2'].forEach(id => $(id).addEventListener('input', () => { readForm(); updateVocabHint(); }));
+$('noauto').addEventListener('change', () => { readForm(); updateVocabHint(); preview(); });
+
 /* Inicio */
 async function boot() {
   settings = await getSettings(); applyColors();
@@ -362,6 +380,7 @@ async function boot() {
   lessons = await listLessons();
   cur = lessons[0] || (lessons.push(newLesson(0)), lessons[0]);
   fillForm();
+  TTS.ready().then(() => { if (cur) updateVocabHint(); });   // las voces del dispositivo cargan después
 }
 function configProblem() {
   if (!window.VINDEX_CONFIG) return 'No se cargó config.js (falta el archivo o tiene un error de sintaxis, por ejemplo comillas mal puestas).';

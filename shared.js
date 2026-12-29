@@ -137,7 +137,7 @@ function newSentence() {
   return { id: 's' + Date.now() + Math.floor(Math.random() * 1000), flag1: 'de', flag2: 'es',
     text1: '', text2: '', img: null, img3: null, audio1: null, audio2: null,
     q1: '', q2: '', qans: '', qa: '', qaudio: null,
-    vocab: '' };   // vocabulario para los ejercicios: una pareja por línea "palabra = significado"   // sección interactiva (opcional)
+    vocab: '', noAuto: false };   // vocabulario para los ejercicios: una pareja por línea "palabra = significado"   // sección interactiva (opcional)
 }
 function newLesson(order = 0) {
   return { id: 'l' + Date.now(), order, title: 'Lección nueva', level: 'A1', sentences: [newSentence()] };
@@ -607,15 +607,198 @@ const TTS = {
   stop() { try { if (this.supported()) speechSynthesis.cancel(); } catch (e) {} }
 };
 
-/* Material de la lección: vocabulario de todas las oraciones, palabras de color y oraciones utilizables */
+/* Banco de palabras comunes (alemán → español, nivel A1): completa el vocabulario cuando la lección tiene pocas palabras */
+const COMMON_WORDS = {
+  'de>es': `ich = yo
+du = tú
+er = él
+wir = nosotros
+ihr = vosotros
+sein = ser o estar
+haben = tener
+gehen = ir
+kommen = venir
+machen = hacer
+essen = comer
+trinken = beber
+sprechen = hablar
+lesen = leer
+schreiben = escribir
+lernen = aprender
+wohnen = vivir
+arbeiten = trabajar
+spielen = jugar
+laufen = correr
+schlafen = dormir
+sehen = ver
+hören = escuchar
+kaufen = comprar
+kochen = cocinar
+fahren = conducir
+helfen = ayudar
+fragen = preguntar
+antworten = responder
+heißen = llamarse
+brauchen = necesitar
+wollen = querer
+können = poder
+öffnen = abrir
+schließen = cerrar
+singen = cantar
+tanzen = bailar
+warten = esperar
+das Haus = la casa
+der Hund = el perro
+die Katze = el gato
+das Buch = el libro
+der Tisch = la mesa
+der Stuhl = la silla
+das Wasser = el agua
+das Brot = el pan
+der Apfel = la manzana
+die Milch = la leche
+der Kaffee = el café
+das Auto = el coche
+die Schule = la escuela
+der Freund = el amigo
+die Freundin = la amiga
+der Mann = el hombre
+die Frau = la mujer
+das Kind = el niño
+die Mutter = la madre
+der Vater = el padre
+der Bruder = el hermano
+die Schwester = la hermana
+die Familie = la familia
+der Tag = el día
+die Nacht = la noche
+die Stadt = la ciudad
+das Land = el país
+der Park = el parque
+der Garten = el jardín
+das Zimmer = la habitación
+die Tür = la puerta
+das Fenster = la ventana
+die Uhr = el reloj
+das Geld = el dinero
+die Arbeit = el trabajo
+die Zeit = el tiempo
+das Essen = la comida
+der Name = el nombre
+die Hand = la mano
+das Jahr = el año
+der Morgen = la mañana
+der Abend = la tarde
+das Bett = la cama
+der Baum = el árbol
+die Blume = la flor
+der Vogel = el pájaro
+die Straße = la calle
+die Sonne = el sol
+der Regen = la lluvia
+groß = grande
+klein = pequeño
+gut = bueno
+schlecht = malo
+neu = nuevo
+alt = viejo
+schön = bonito
+heiß = caliente
+kalt = frío
+schnell = rápido
+langsam = lento
+rot = rojo
+blau = azul
+grün = verde
+gelb = amarillo
+schwarz = negro
+weiß = blanco
+jung = joven
+lang = largo
+kurz = corto
+viel = mucho
+wenig = poco
+müde = cansado
+hungrig = hambriento
+ja = sí
+nein = no
+danke = gracias
+bitte = por favor
+hallo = hola
+tschüss = adiós
+heute = hoy
+morgen = mañana
+gestern = ayer
+hier = aquí
+dort = allí
+und = y
+oder = o
+aber = pero
+sehr = muy
+mit = con
+ohne = sin
+wo = dónde
+wer = quién
+was = qué
+wie = cómo
+warum = por qué
+wann = cuándo
+eins = uno
+zwei = dos
+drei = tres
+vier = cuatro
+fünf = cinco
+sechs = seis
+sieben = siete
+acht = ocho
+neun = nueve
+zehn = diez`
+};
+let COMMON_FILL_TO = 8;      // si la lección tiene menos palabras que esto, se completa con palabras comunes
+const _commonCache = {};
+const commonWords = key => (_commonCache[key] = _commonCache[key] || parseVocab(COMMON_WORDS[key] || ''));
+
+/* Vocabulario automático: une las palabras de color de las dos frases por tipo y orden
+   (verbo con verbo, sustantivo con sustantivo...) si hay la misma cantidad de cada tipo en ambos textos */
+const TYPE_NAMES = { v: 'verbos', n: 'sustantivos', a: 'adjetivos', p: 'pronombres' };
+function autoVocabReport(sn) {
+  const by = text => { const m = {}; for (const x of (text || '').matchAll(tagRe())) (m[x[1]] = m[x[1]] || []).push(x[2]); return m; };
+  const A = by(sn.text1), B = by(sn.text2), pairs = [], skipped = [];
+  const low = (str, keepCap) => (!keepCap && /^[A-ZÁÉÍÓÚÑÜ][a-záéíóúñüß'’-]+$/.test(str) ? str[0].toLowerCase() + str.slice(1) : str);
+  for (const t of 'vnap') {
+    const a = A[t] || [], b = B[t] || [];
+    if (!a.length && !b.length) continue;
+    if (a.length && a.length === b.length) a.forEach((w, i) => pairs.push({ w: low(w, t === 'n'), m: low(b[i], false) }));   // en alemán los sustantivos van con mayúscula
+    else skipped.push(`${TYPE_NAMES[t]} (${a.length} en el texto que se aprende y ${b.length} en el nativo)`);
+  }
+  return { pairs, skipped };
+}
+const autoVocab = sn => autoVocabReport(sn).pairs;
+
+/* Material de la lección: vocabulario (escrito + automático + comunes), palabras de color y oraciones utilizables */
 function buildExPool(lesson) {
-  const sents = lesson.sentences || [], seen = new Set(), pairs = [], tagged = [], tseen = new Set();
-  sents.forEach(sn => parseVocab(sn.vocab).forEach(p => { const k = p.w.toLowerCase(); if (!seen.has(k)) { seen.add(k); pairs.push(p); } }));
+  const sents = lesson.sentences || [], seen = new Set(), own = [], tagged = [], tseen = new Set();
+  let manual = 0, auto = 0;
+  sents.forEach(sn => {
+    const add = (p, isAuto) => { const k = p.w.toLowerCase(); if (seen.has(k)) return; seen.add(k); own.push({ ...p, auto: isAuto }); if (isAuto) auto++; else manual++; };
+    parseVocab(sn.vocab).forEach(p => add(p, false));
+    if (!sn.noAuto) autoVocab(sn).forEach(p => add(p, true));
+  });
   sents.forEach(sn => { for (const m of (sn.text1 || '').matchAll(tagRe())) { const k = m[2].toLowerCase(); if (!tseen.has(k)) { tseen.add(k); tagged.push({ w: m[2], t: m[1] }); } } });
+  const first = sents[0] || {}, bank = commonWords(`${first.flag1}>${first.flag2}`), fill = [];
+  if (bank.length && own.length < COMMON_FILL_TO) {
+    const haveW = new Set(own.map(p => p.w.toLowerCase())), haveM = new Set(own.map(p => p.m.toLowerCase()));
+    for (const p of shuffled(bank)) {
+      if (own.length + fill.length >= COMMON_FILL_TO) break;
+      if (haveW.has(p.w.toLowerCase()) || haveM.has(p.m.toLowerCase())) continue;
+      fill.push({ ...p, common: true });
+    }
+  }
+  const pairs = [...own, ...fill];
   const completeSents = sents.filter(sn => new RegExp(TAG_RE).test(sn.text1 || ''));
   const transSents = sents.filter(sn => { const n = tokensOf(sn.text2).length; return (sn.text1 || '').trim() && n >= 3 && n <= 14; });
   const meanings = new Set(pairs.map(p => p.m.toLowerCase())).size;
-  return { sents, pairs, tagged, completeSents, transSents, meanings };
+  return { sents, own, fill, pairs, manual, auto, tagged, completeSents, transSents, meanings };
 }
 /* Tiempo del contador según la dificultad de cada micro-ejercicio (en segundos) */
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -627,24 +810,39 @@ function exTime(kind, d) {
   else s = 8 + 0.5 * Math.max(0, d.len - 5) + d.options;                       // escuchar: palabras largas = más tiempo
   return Math.max(5, Math.round(clamp(s, 10, 90) * EX_TIME_SCALE));
 }
+/* Qué tipos de ejercicio se pueden armar con la lección y, si no, qué falta */
+function exKindsStatus(P, lang1) {
+  const voice = TTS.canSpeak(lang1);
+  return [
+    { kind: 'match', name: 'Conectar palabras', ok: P.pairs.length >= 3 && P.meanings >= 3,
+      why: `falta vocabulario: hay ${P.pairs.length} palabra(s) y ${P.meanings} significado(s) distinto(s); se necesitan 3` },
+    { kind: 'complete', name: 'Completar la oración', ok: P.completeSents.length > 0 && P.tagged.length >= 3,
+      why: `faltan palabras de color en los textos: hay ${P.tagged.length}; se necesitan 3 distintas` },
+    { kind: 'translate', name: 'Traducir la oración', ok: P.transSents.length > 0,
+      why: 'ninguna oración tiene entre 3 y 14 palabras en el texto del idioma nativo' },
+    { kind: 'listen', name: 'Escuchar la palabra', ok: P.pairs.length >= 3 && voice,
+      why: P.pairs.length < 3 ? `falta vocabulario: hay ${P.pairs.length} palabra(s); se necesitan 3` : 'este dispositivo no tiene una voz para el idioma que se aprende (en otros dispositivos puede funcionar)' }
+  ];
+}
+function exerciseStatus(lesson) {
+  const P = buildExPool(lesson), first = P.sents[0] || {};
+  return exKindsStatus(P, first.flag1 || 'de');
+}
 /* Arma los 15 micro-ejercicios: repartidos parejo entre los tipos disponibles y en orden aleatorio */
 function planExercises(lesson, n = EX_COUNT) {
   const P = buildExPool(lesson), first = P.sents[0] || {}, lang1 = first.flag1 || 'de';
-  const avail = [];
-  if (P.pairs.length >= 3 && P.meanings >= 3) avail.push('match');
-  if (P.completeSents.length && P.tagged.length >= 3) avail.push('complete');
-  if (P.transSents.length) avail.push('translate');
-  if (P.pairs.length >= 3 && TTS.canSpeak(lang1)) avail.push('listen');
+  const avail = exKindsStatus(P, lang1).filter(x => x.ok).map(x => x.kind);
   if (!avail.length) return { specs: [], avail };
   const base = Math.floor(n / avail.length), counts = {};
   avail.forEach(k => { counts[k] = base; });
   shuffled(avail).slice(0, n - base * avail.length).forEach(k => { counts[k]++; });
   const kinds = shuffled(avail.flatMap(k => Array(counts[k]).fill(k)));
-  const nextComplete = cycler(P.completeSents), nextTrans = cycler(P.transSents), nextWord = cycler(P.pairs);
+  const nextComplete = cycler(P.completeSents), nextTrans = cycler(P.transSents), nextWord = cycler(P.own.length >= 3 ? P.own : P.pairs);
   const make = {
     match() {
       const pick = [], used = new Set();
-      for (const p of shuffled(P.pairs)) { const k = p.m.toLowerCase(); if (used.has(k)) continue; used.add(k); pick.push(p); if (pick.length === 4) break; }
+      const cands = P.own.length >= 4 ? shuffled(P.own) : [...shuffled(P.own), ...shuffled(P.fill)];   // primero las palabras de la lección
+      for (const p of cands) { const k = p.m.toLowerCase(); if (used.has(k)) continue; used.add(k); pick.push(p); if (pick.length === 4) break; }
       const pairs = pick.map((p, i) => ({ ...p, id: i }));
       return { kind: 'match', pairs, right: shuffled(pairs.map(p => p.id)), time: exTime('match', { n: pairs.length, chars: pairs.reduce((a, p) => a + p.w.length, 0) }) };
     },
